@@ -14,7 +14,7 @@ The server reads these when it starts. If one is wrong, it stops and says which.
 | `ALLEZ_LISTEN` | `0.0.0.0:7880` | Where HTTP and WebSocket listen (TCP) |
 | `ALLEZ_ANNOUNCED_ADDRESS` | Required, unless `ALLEZ_RTC_IP` is set | The address that people's devices use to reach the server for video and sound |
 | `ALLEZ_RTC_IP` | `0.0.0.0` | The local address for video and sound |
-| `ALLEZ_RTC_PORTS` | `40000-40199` | Ports for video and sound. Each worker takes one, so there must be at least as many as workers |
+| `ALLEZ_RTC_PORTS` | `40000-40199` | Ports for video and sound. Each worker takes one, so there must be at least as many as workers. `allez dev` has two workers, on `40000-40001` |
 | `ALLEZ_WORKERS` | The number of CPU cores | Processes that carry the video, about one core each |
 
 ## Sign in

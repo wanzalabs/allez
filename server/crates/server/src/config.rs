@@ -44,17 +44,29 @@ fn var(key: &str) -> Option<String> {
     std::env::var(key).ok().filter(|v| !v.trim().is_empty())
 }
 
+/// `ALLEZ_RTC_PORTS`, else `default`. Each worker listens on one of them,
+/// shared by all its clients.
+pub fn rtc_ports(default: &str, workers: usize) -> Result<RangeInclusive<u16>> {
+    parse_ports(&var("ALLEZ_RTC_PORTS").unwrap_or_else(|| default.into()), workers)
+}
+
+fn parse_ports(ports: &str, workers: usize) -> Result<RangeInclusive<u16>> {
+    let (lo, hi) = ports.split_once('-').context("ALLEZ_RTC_PORTS must be LO-HI")?;
+    let (lo, hi): (u16, u16) = (lo.parse().context("ALLEZ_RTC_PORTS low")?, hi.parse().context("ALLEZ_RTC_PORTS high")?);
+    if lo > hi {
+        bail!("ALLEZ_RTC_PORTS: low port above high port");
+    }
+    if usize::from(hi - lo) + 1 < workers {
+        bail!("ALLEZ_RTC_PORTS: {} ports for {workers} workers; each needs one", usize::from(hi - lo) + 1);
+    }
+    Ok(lo..=hi)
+}
+
 impl Config {
     /// Read and validate.
     pub fn from_env() -> Result<Self> {
         let listen: SocketAddr = var("ALLEZ_LISTEN").unwrap_or_else(|| "0.0.0.0:7880".into()).parse().context("ALLEZ_LISTEN")?;
         let rtc_ip: IpAddr = var("ALLEZ_RTC_IP").unwrap_or_else(|| "0.0.0.0".into()).parse().context("ALLEZ_RTC_IP")?;
-        let ports = var("ALLEZ_RTC_PORTS").unwrap_or_else(|| "40000-40199".into());
-        let (lo, hi) = ports.split_once('-').context("ALLEZ_RTC_PORTS must be LO-HI")?;
-        let (lo, hi): (u16, u16) = (lo.parse().context("ALLEZ_RTC_PORTS low")?, hi.parse().context("ALLEZ_RTC_PORTS high")?);
-        if lo > hi {
-            bail!("ALLEZ_RTC_PORTS: low port above high port");
-        }
         let workers = match var("ALLEZ_WORKERS") {
             Some(n) => n.parse().context("ALLEZ_WORKERS")?,
             None => std::thread::available_parallelism().map_or(1, std::num::NonZero::get),
@@ -63,18 +75,27 @@ impl Config {
         if rtc_ip.is_unspecified() && var("ALLEZ_ANNOUNCED_ADDRESS").is_none() {
             bail!("ALLEZ_ANNOUNCED_ADDRESS is required when ALLEZ_RTC_IP is 0.0.0.0 (clients need a reachable address)");
         }
-        // Each worker listens on one port, shared by all its clients.
-        if usize::from(hi - lo) + 1 < workers {
-            bail!("ALLEZ_RTC_PORTS: {} ports for {workers} workers; each needs one", usize::from(hi - lo) + 1);
-        }
         Ok(Self {
             listen,
             rtc_ip,
             announced_address: var("ALLEZ_ANNOUNCED_ADDRESS"),
-            rtc_ports: lo..=hi,
+            rtc_ports: rtc_ports("40000-40199", workers)?,
             workers,
             token_secret,
             log_json: var("ALLEZ_LOG_FORMAT").is_some_and(|f| f == "json"),
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn each_worker_needs_a_port() {
+        assert_eq!(parse_ports("40000-40001", 2).unwrap(), 40000..=40001);
+        assert!(parse_ports("40000-40001", 3).unwrap_err().to_string().contains("2 ports for 3 workers"));
+        assert!(parse_ports("40001-40000", 1).is_err());
+        assert!(parse_ports("40000", 1).is_err());
     }
 }

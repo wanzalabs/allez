@@ -13,6 +13,9 @@ use allez_auth::{Claims, Hs256};
 
 use crate::config::Config;
 
+/// Enough to see rooms spread over workers.
+const WORKERS: usize = 2;
+
 /// `allez dev`.
 #[derive(Debug, Args)]
 pub struct DevArgs {
@@ -82,8 +85,10 @@ pub fn prepare(args: DevArgs) -> Result<DevRun> {
         listen: SocketAddr::from((Ipv4Addr::UNSPECIFIED, args.port)),
         rtc_ip: IpAddr::V4(Ipv4Addr::UNSPECIFIED),
         announced_address: Some(lan.to_string()),
-        rtc_ports: 40000..=40199,
-        workers: 2,
+        // As many as workers: the ones in use are then known, to publish
+        // them from a container or open them in a firewall.
+        rtc_ports: crate::config::rtc_ports("40000-40001", WORKERS)?,
+        workers: WORKERS,
         token_secret: secret,
         log_json: false,
     };
