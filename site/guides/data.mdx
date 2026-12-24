@@ -34,7 +34,10 @@ Topics are part of the room policy. This one is for heart rates:
 Give the file to the server to use it for every room:
 
 ```bash
-ALLEZ_POLICY=policy.json ./target/release/allez dev
+docker run --rm --name allez -v allez:/data \
+  -v ./policy.json:/policy.json -e ALLEZ_POLICY=/policy.json \
+  -p 7880:7880 -p 40000-40001:40000-40001/udp \
+  ghcr.io/wanzalabs/allez dev --announce 192.168.1.5
 ```
 
 Or give a policy to one room, when your backend creates it with [`POST /v0/rooms`](/guides/webhooks#call-the-server-from-your-backend).

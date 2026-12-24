@@ -86,7 +86,7 @@ importers:
   packages/react:
     dependencies:
       '@allez/client':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../client
     devDependencies:
       '@testing-library/react':

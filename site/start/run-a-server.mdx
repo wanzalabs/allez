@@ -1,42 +1,44 @@
 ---
 title: "Run a server"
-description: "Build the Allez server and start it on your machine with one command."
+description: "Start the Allez server on your machine with one command."
 ---
 
 The server has a development mode, `allez dev`. It needs no settings: it makes its own secret, finds your network address and prints tokens you can join with.
 
-## What you need
+## With Docker
 
-- **Rust** 1.85 or newer
-- **Python** 3.10 or newer, and a C++ compiler. They are used only while building.
-- **ffmpeg**, only if you want to record or stream out. Everything else works without it.
-
-## Build it
+[Docker](https://docs.docker.com/get-started/get-docker/) is all you need. The image has the server and everything it uses, ffmpeg included.
 
 <Steps>
-  <Step title="Get the code">
-    ```bash
-    git clone https://github.com/wanzalabs/allez.git
-    ```
-  </Step>
-  <Step title="Build the server">
-    ```bash
-    cd allez/server
-    cargo build --release -p allez-server
+  <Step title="Find your computer's address">
+    Video goes straight to this address, so the server has to know it.
+
+    <CodeGroup>
+
+    ```bash macOS
+    ipconfig getifaddr en0
     ```
 
-    The first build downloads and compiles the media engine, so it takes a while.
-
-    If the build says your Python is too old, point it to a newer one and build again:
-
-    ```bash
-    export PYTHON=/path/to/python3
+    ```bash Linux
+    hostname -I
     ```
+
+    ```powershell Windows
+    ipconfig
+    ```
+
+    </CodeGroup>
+
+    It looks like `192.168.1.5`. If you see several, take the one of your Wi-Fi or cable. `127.0.0.1` doesn't work: browsers send no video to it.
   </Step>
   <Step title="Start it">
     ```bash
-    ./target/release/allez dev
+    docker run --rm --name allez -v allez:/data \
+      -p 7880:7880 -p 40000-40001:40000-40001/udp \
+      ghcr.io/wanzalabs/allez dev --announce 192.168.1.5
     ```
+
+    Port 7880 is for messages, and the two UDP ports are for video and sound. The volume `allez` keeps the server's secret, so your tokens still work after a restart.
   </Step>
 </Steps>
 
@@ -77,7 +79,7 @@ It replies `ok`.
 The three printed tokens are for the users `host`, `cohost` and `viewer` in the room `dev`. To make one for someone else:
 
 ```bash
-./target/release/allez dev token ann audience --name "Ann"
+docker exec allez allez dev token ann audience --name "Ann"
 ```
 
 It prints the token and nothing else. The roles are `host`, `cohost`, `audience` and `hidden`.
@@ -100,9 +102,11 @@ In a real app, your backend makes the tokens.
 | `--port` | `7880` | The port for the WebSocket and HTTP |
 | `--room` | `dev` | The room the printed tokens are for |
 | `--hours` | `168` | How long the printed tokens work |
-| `--announce` | Your network address | The address that apps send video to. Set it if the server picks the wrong one |
+| `--announce` | Your network address | The address that apps send video to |
 
-The server keeps its secret in `~/.allez`, so your tokens still work after a restart. To use another folder, set `ALLEZ_DEV_DIR`.
+With Docker, `--announce` is always needed, and another `--port` must be published too.
+
+Outside Docker, the server finds your address by itself and keeps its secret in `~/.allez`. To use another folder, set `ALLEZ_DEV_DIR`.
 
 ## Look inside a room
 
@@ -116,7 +120,7 @@ Open `http://localhost:7880/inspect` while people are in a room. The page shows 
 
 <AccordionGroup>
   <Accordion title="People join, but there is no video">
-    Video travels over UDP, on ports 40000 to 40199. A firewall may block them. Also check the address the server printed: if it isn't the one your phone can reach, start the server with `--announce` and the right address.
+    Video travels over UDP, on ports 40000 and 40001. A firewall may block them. Also check the address the server printed: it must be the one your computer has now, and it can change when you join another network. If it is wrong, start the server again with the right `--announce`.
   </Accordion>
   <Accordion title="It says no network was found">
     The server found no network address, so only apps on the same machine can connect. Join a network and restart it, or use `--announce`.
@@ -125,6 +129,25 @@ Open `http://localhost:7880/inspect` while people are in a room. The page shows 
     Start it with `--port` and another number, and use that number in your app too.
   </Accordion>
 </AccordionGroup>
+
+## Build it from source
+
+To change the server, or to run it without Docker, you need:
+
+- **Rust** 1.85 or newer
+- **Python** 3.10 or newer, and a C++ compiler. They are used only while building.
+- **ffmpeg**, only to record or stream out
+
+```bash
+git clone https://github.com/wanzalabs/allez.git
+cd allez/server
+cargo build --release -p allez-server
+./target/release/allez dev
+```
+
+The first build downloads and compiles the media engine, so it takes a while. If it says your Python is too old, set `PYTHON=/path/to/python3` and build again.
+
+Where these docs say `docker exec allez allez`, use `./target/release/allez`.
 
 ## Next
 

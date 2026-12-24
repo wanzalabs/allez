@@ -34,7 +34,9 @@ async fn setup(audio: bool) -> Setup {
     let arrivals = Arc::new(Arrivals::default());
     arrivals.note(&events);
     let zero = arrivals.started_ms().unwrap();
-    lists.run("eg_1", audio, arrivals, zero);
+    // A little earlier: Linux stamps files with a clock that runs some ms
+    // behind, and these segments are written at once.
+    lists.run("eg_1", audio, arrivals, zero - 50);
     Setup { lists, dir, zero }
 }
 

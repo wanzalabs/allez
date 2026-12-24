@@ -5,7 +5,7 @@
 Allez is an open-source server for live rooms, with SDKs for the web, React and Flutter. Build a live show, a class, a call between a few people, or anything where people need to see each other and share data as it happens.
 
 > [!WARNING]
-> Allez is early software. The protocol is version 0, so an update may need the server and the SDKs to change together. The packages aren't on npm or pub.dev yet.
+> Allez is early software. Until version 1.0, an update may need the server and the SDKs to change together.
 
 ## Features
 
@@ -21,18 +21,17 @@ Allez is an open-source server for live rooms, with SDKs for the web, React and 
 
 ## Quick start
 
-You need Rust 1.85 or newer, Python 3.10 or newer, and a C++ compiler. The first build compiles the media engine, so it takes a while.
+Start the server with Docker. Put your computer's address on the network in place of `192.168.1.5`:
 
 ```bash
-git clone https://github.com/wanzalabs/allez.git
-cd allez/server
-cargo build --release -p allez-server
-./target/release/allez dev
+docker run --rm --name allez -v allez:/data \
+  -p 7880:7880 -p 40000-40001:40000-40001/udp \
+  ghcr.io/wanzalabs/allez dev --announce 192.168.1.5
 ```
 
-`allez dev` needs no settings. It prints the addresses to connect to, and tokens for a host, a co-host and a viewer.
+It needs no other settings. It prints the addresses to connect to, and tokens for a host, a co-host and a viewer.
 
-Then join from a web page:
+Then join from a web page, with `npm install @allez/client`:
 
 ```ts
 import { Room } from "@allez/client";
@@ -72,7 +71,7 @@ npx mint dev
 | | |
 |---|---|
 | [Core ideas](site/start/core-ideas.mdx) | Rooms, roles, tracks and tokens |
-| [Run a server](site/start/run-a-server.mdx) | On your own machine |
+| [Run a server](site/start/run-a-server.mdx) | With Docker, or built from source |
 | [Production](site/hosting/production.mdx) | On a server for real people |
 | [Server API](site/reference/server-api.mdx) | Control rooms from your backend |
 | [Server settings](site/reference/server-settings.mdx) | Every environment variable |

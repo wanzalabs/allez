@@ -5,23 +5,26 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # A release runs the same checks.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   protocol:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "3.44.4", cache: true }
+      - run: python3 scripts/version.py
       - name: The generated types match the schemas
         run: |
           (cd sdk && flutter pub get)
@@ -42,7 +45,7 @@ jobs:
       ALLEZ_TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/allez
       CARGO_INCREMENTAL: "0"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - uses: dtolnay/rust-toolchain@stable
@@ -56,10 +59,10 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: web } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
         with: { package_json_file: web/package.json }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
@@ -69,14 +72,57 @@ jobs:
   flutter:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "3.44.4", cache: true }
       - run: flutter pub get && flutter analyze && flutter test
         working-directory: sdk
       - run: flutter pub get && flutter analyze && flutter test
         working-directory: examples/class/app
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm test
         working-directory: examples/class/server
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: server/Dockerfile
+          load: true
+          tags: allez
+          cache-from: type=gha,scope=amd64
+          cache-to: type=gha,scope=amd64,mode=max
+      - name: Start it as the docs say
+        run: |
+          docker run -d --name allez -v allez:/data \
+            -p 7880:7880 -p 40000-40001:40000-40001/udp \
+            allez dev --announce "$(hostname -I | cut -d' ' -f1)"
+          for i in $(seq 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' allez)" = healthy ] && break; sleep 1; done
+          docker inspect -f '{{.State.Health.Status}}' allez | grep -x healthy
+          docker exec allez allez dev token ann audience --name Ann | grep -q '^eyJ'
+          docker logs allez > dev.log 2>&1
+          docker image ls allez
+      - uses: pnpm/action-setup@v4
+        with: { package_json_file: web/package.json }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile && pnpm --filter @allez/client build
+        working-directory: web
+      - name: A viewer sees and hears a host, with the docs' own code
+        run: node scripts/quickstart-test.mjs dev.log
+      - name: Recording and streaming work
+        run: |
+          docker exec allez ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc=d=1 -f lavfi -i anullsrc -shortest -c:v libx264 -c:a aac -f null -
+          docker logs allez 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -q 'egress on'
+      - name: Without the address, it says so
+        run: |
+          docker run --rm -d --name unset allez dev && sleep 3
+          docker logs unset 2>&1 | grep -q 'Start it with --announce'
+          docker stop unset
+      - if: failure()
+        run: docker logs allez 2>&1 | sed -E 's/eyJ[A-Za-z0-9_.-]+/<token>/g' | tail -60

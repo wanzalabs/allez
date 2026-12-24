@@ -39,7 +39,31 @@ All settings are in [Server settings](/reference/server-settings).
 
 ## 3. Keep it running
 
-On Linux with systemd:
+<Tabs>
+<Tab title="Docker">
+
+On Linux, let the container use the machine's own network. Video then goes straight through, and `ALLEZ_LISTEN` works as written.
+
+```yaml compose.yaml
+services:
+  allez:
+    image: ghcr.io/wanzalabs/allez:0.1
+    network_mode: host
+    env_file: /etc/allez.env
+    volumes: [allez:/var/lib/allez]
+    restart: always
+volumes:
+  allez:
+```
+
+```bash
+docker compose up -d
+```
+
+</Tab>
+<Tab title="systemd">
+
+With a [program you built](/start/run-a-server#build-it-from-source):
 
 ```ini /etc/systemd/system/allez.service
 [Unit]
@@ -58,6 +82,9 @@ LimitNOFILE=65535
 [Install]
 WantedBy=multi-user.target
 ```
+
+</Tab>
+</Tabs>
 
 ## 4. Open the ports
 

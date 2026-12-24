@@ -50,6 +50,16 @@ dart format sdk/lib/src/protocol/generated
 
 Within version 0, only add: new optional fields, new messages, new values. [protocol/README.md](protocol/README.md) has the rules.
 
+## Changing the server's image
+
+```bash
+docker build -f server/Dockerfile -t allez .
+docker run --rm -p 7880:7880 -p 40000-40001:40000-40001/udp allez dev --announce <your address> | tee dev.log
+node scripts/quickstart-test.mjs dev.log
+```
+
+The last line follows the web quickstart from the docs in Chrome, and fails unless a viewer sees and hears the host. Build the web packages first.
+
 ## Pull requests
 
 - Keep each one to a single change.

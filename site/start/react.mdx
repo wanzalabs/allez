@@ -7,23 +7,9 @@ description: "A live page with hooks and components."
 
 **Before you start:** [run a server](/start/run-a-server) and keep its terminal open. You also need Node.js and pnpm.
 
-## 1. Build the packages
+## 1. Make a project
 
-The packages aren't on npm yet, so build both from the repository:
-
-```bash
-cd allez/web
-pnpm install
-pnpm --filter @allez/client --filter @allez/react build
-pnpm --filter @allez/client exec pnpm pack --pack-destination ../..
-pnpm --filter @allez/react exec pnpm pack --pack-destination ../..
-```
-
-This makes two `.tgz` files in `allez/web`.
-
-## 2. Make a project
-
-Next to the `allez` folder, make a folder called `my-live` with these files:
+Make a folder called `my-live` with these files:
 
 ```json package.json
 {
@@ -31,8 +17,8 @@ Next to the `allez` folder, make a folder called `my-live` with these files:
   "private": true,
   "type": "module",
   "dependencies": {
-    "@allez/client": "file:../allez/web/allez-client-0.1.0.tgz",
-    "@allez/react": "file:../allez/web/allez-react-0.1.0.tgz",
+    "@allez/client": "^0.1.0",
+    "@allez/react": "^0.1.0",
     "react": "^19",
     "react-dom": "^19"
   },
@@ -41,11 +27,6 @@ Next to the `allez` folder, make a folder called `my-live` with these files:
     "@types/react-dom": "^19",
     "typescript": "~5.9",
     "vite": "^7"
-  },
-  "pnpm": {
-    "overrides": {
-      "@allez/client": "file:../allez/web/allez-client-0.1.0.tgz"
-    }
   }
 }
 ```
@@ -78,11 +59,9 @@ Next to the `allez` folder, make a folder called `my-live` with these files:
 </html>
 ```
 
-The `overrides` part is needed only while the packages aren't on npm. It tells pnpm where the React package finds the client.
+If you already have a React app, add the two packages to it instead.
 
-If you already have a React app, add the two packages and the override to it instead.
-
-## 3. Write the app
+## 2. Write the app
 
 ```tsx main.tsx
 import { useState } from "react";
@@ -170,7 +149,7 @@ What each part does:
 - **`VideoTrack`** takes the usual `<video>` props too.
 - **`RoomAudio`** plays everyone's sound. Put one in the room.
 
-## 4. Try it
+## 3. Try it
 
 ```bash
 pnpm install
