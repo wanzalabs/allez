@@ -25,17 +25,15 @@ The roles and what each may do are decided in `server/live.ts`, never in the app
 
 ## Run it
 
-**1. The live server.** Build it as in [Run a server](../../site/start/run-a-server.mdx), and start it from `server/`:
-
-```bash
-./target/release/allez dev
-```
+**1. The live server.** Start it with Docker, as in [Run a server](../../site/start/run-a-server.mdx).
 
 **2. The backend.** It needs Node 22.18 or newer, and the live server's secret. In `examples/class/server`:
 
 ```bash
-ALLEZ_TOKEN_SECRET=$(cat ~/.allez/dev-secret) npm start
+ALLEZ_TOKEN_SECRET=$(docker exec allez cat /data/dev-secret) npm start
 ```
+
+If you built the server yourself, the secret is in `~/.allez/dev-secret`.
 
 **3. The app.** In `examples/class/app`:
 

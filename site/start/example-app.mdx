@@ -14,14 +14,14 @@ The repository has a complete small app: a live fitness class for Android and iO
 
 <Steps>
   <Step title="Start the live server">
-    [Build it](/start/run-a-server) and start `allez dev`.
+    [Start it with Docker](/start/run-a-server).
   </Step>
   <Step title="Start the backend">
     You need Node.js 22.18 or newer.
 
     ```bash
     cd examples/class/server
-    ALLEZ_TOKEN_SECRET=$(cat ~/.allez/dev-secret) npm start
+    ALLEZ_TOKEN_SECRET=$(docker exec allez cat /data/dev-secret) npm start
     ```
   </Step>
   <Step title="Start the app">

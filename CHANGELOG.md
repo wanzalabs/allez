@@ -1,0 +1,7 @@
+# Changelog
+
+The server, the SDKs and the Docker image share one version. Use the same `0.x` for all of them: until 1.0, a new `0.x` may change the protocol, and a new `0.x.y` doesn't.
+
+## 0.1.0
+
+The first release.

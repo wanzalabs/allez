@@ -1,8 +1,20 @@
 name: allez
-description: Live rooms for video and data. Flutter SDK for Allez.
-version: 0.0.1
+description: >-
+  Live video, audio and data rooms for Android and iOS. Connects to Allez, an
+  open-source server that you run yourself.
+version: 0.1.0
 repository: https://github.com/wanzalabs/allez
-publish_to: none
+issue_tracker: https://github.com/wanzalabs/allez/issues
+topics:
+  - live-streaming
+  - webrtc
+  - video
+  - video-call
+  - realtime
+
+platforms:
+  android:
+  ios:
 
 environment:
   sdk: ^3.8.0
@@ -14,7 +26,7 @@ dependencies:
   flutter_webrtc: ^1.8.0
   # Pinned: MediasoupEngine works around 0.1.7 internals (scalabilityMode
   # must be set; simulcast leaves the RTCP CNAME empty). Re-check on upgrade.
-  mediasfu_mediasoup_client: 0.1.7
+  mediasfu_mediasoup_client: ">=0.1.7 <0.1.8"
   meta: ^1.15.0
   web_socket_channel: ^3.0.0
 

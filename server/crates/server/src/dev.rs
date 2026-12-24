@@ -87,15 +87,19 @@ pub fn prepare(args: DevArgs) -> Result<DevRun> {
         token_secret: secret,
         log_json: false,
     };
-    let banner = banner(&signer, &args.room, args.port, lan, args.hours)?;
+    let guessed_in_container = args.announce.is_none() && in_container();
+    let banner = banner(&signer, &args.room, args.port, lan, args.hours, guessed_in_container)?;
     Ok(DevRun::Serve(config, banner, dir.join("egress")))
 }
 
-fn banner(signer: &Hs256, room: &str, port: u16, lan: IpAddr, hours: u64) -> Result<Banner> {
+fn banner(signer: &Hs256, room: &str, port: u16, lan: IpAddr, hours: u64, guessed_in_container: bool) -> Result<Banner> {
     let token = |user: &str, role: &str, name: &str| mint(signer, room, user, role, Some(name.to_owned()), None, hours);
-    let loopback = if lan.is_loopback() { "\n  (no network found: only this machine can connect; pass --announce)" } else { "" };
+    let warning = if guessed_in_container {
+        // Its own address is one that only this computer's containers reach.
+        "\n  (in a container: without your computer's address there is no video.\n   Start it with --announce and that address, such as --announce 192.168.1.5)"
+    } else if lan.is_loopback() { "\n  (no network found: only this machine can connect; pass --announce)" } else { "" };
     Ok(Banner(format!(
-        "\nallez dev is running{loopback}\n\n  \
+        "\nallez dev is running{warning}\n\n  \
          Phones (same Wi-Fi):  ws://{lan}:{port}/v0/ws\n  \
          Android emulator:     ws://10.0.2.2:{port}/v0/ws\n\n  \
          Room \"{room}\", tokens valid {hours} h:\n    \
@@ -159,6 +163,11 @@ fn write_private(path: &Path, contents: &str) -> Result<()> {
     std::fs::write(path, contents).with_context(|| format!("write {}", path.display()))
 }
 
+/// Docker and Podman each leave a file at the root.
+fn in_container() -> bool {
+    ["/.dockerenv", "/run/.containerenv"].iter().any(|f| Path::new(f).exists())
+}
+
 /// The address this machine uses on its network: the source address of a
 /// route to the internet (no packet is sent). Loopback without a network.
 fn lan_address() -> IpAddr {
@@ -205,6 +214,14 @@ mod tests {
         let grant = allez_auth::TokenVerifier::verify(&signer, &token).unwrap();
         assert_eq!((grant.user_id.to_string(), grant.room.to_string(), grant.name.as_str()), ("ann".to_owned(), "dev".to_owned(), "Ann"));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_container_asks_for_the_address() {
+        let signer = Hs256::new(&[7; 32]).unwrap();
+        let text = |guessed| banner(&signer, "dev", 7880, "172.17.0.2".parse().unwrap(), 1, guessed).unwrap().0;
+        assert!(text(true).contains("Start it with --announce"));
+        assert!(!text(false).contains("--announce"));
     }
 
     #[test]

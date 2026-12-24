@@ -1,0 +1,8 @@
+*
+!server/Cargo.toml
+!server/Cargo.lock
+!server/crates
+!protocol/schema
+!protocol/fixtures
+!LICENSE
+!NOTICE

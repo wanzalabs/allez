@@ -4,6 +4,10 @@
   "description": "React hooks and components for Allez.",
   "license": "Apache-2.0",
   "repository": { "type": "git", "url": "git+https://github.com/wanzalabs/allez.git", "directory": "web/packages/react" },
+  "homepage": "https://github.com/wanzalabs/allez#readme",
+  "bugs": "https://github.com/wanzalabs/allez/issues",
+  "keywords": ["react", "live-video", "webrtc", "live-streaming", "video-call", "realtime"],
+  "publishConfig": { "access": "public" },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -26,7 +30,7 @@
     "react": ">=18"
   },
   "dependencies": {
-    "@allez/client": "workspace:*"
+    "@allez/client": "workspace:^"
   },
   "devDependencies": {
     "@testing-library/react": "^16",

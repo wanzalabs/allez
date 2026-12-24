@@ -10,10 +10,10 @@ Allez is one program. It needs no database and no other service.
 | **System** | Linux or macOS, 64-bit |
 | **Network** | An address that people can reach, with [a few open ports](/hosting/network) |
 | **A domain and a certificate** | Browsers only open a camera on `https` pages, and those can only connect to a `wss` address |
-| **ffmpeg** | Only for recordings and streams, with the encoders `libx264` and `aac` |
+| **ffmpeg** | Only for recordings and streams, with the encoders `libx264` and `aac`. The Docker image has it |
 | **A bucket** | Only to [keep recordings](/hosting/storage) |
 
-There is no ready-made download or container image yet. You build the program from the source, as in [Run a server](/start/run-a-server#build-it), on the same kind of system that it will run on. The machine that builds needs Rust, Python and a C++ compiler. The one that runs it doesn't.
+The image `ghcr.io/wanzalabs/allez` has all of it, for Intel, AMD and ARM machines. You can also [build the program](/start/run-a-server#build-it-from-source) yourself, on the same kind of system that it will run on.
 
 ## How big a machine
 
