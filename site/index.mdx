@@ -1,39 +1,117 @@
 ---
 title: "Introduction"
 description: "Allez gives your app live rooms: video, audio and data, in real time."
+mode: "wide"
 ---
 
-Allez is a live video system you run yourself. It has two halves:
+Build a live show, a class, a match with live scores, or a call between a few people. Allez is a server you run, and SDKs that put a live room in your web, React or Flutter app.
 
-- **A server.** One Rust program. People connect to it, and it passes their video, audio and data to everyone else in the room.
-- **SDKs for your app.** One for browsers, one for React, and one for Flutter on Android and iOS.
+<Frame caption="A real room. The host sends video, the ball's position and the score. The viewer's app draws the marker, the speed and the score over the picture, at the right moment.">
+  <video className="hidden sm:block w-full" autoPlay muted loop playsInline controls poster="/images/live-room.jpg" src="/images/live-room.mp4" aria-label="A host and a viewer side by side, watching the same tennis rally. In the viewer's picture a marker follows the ball." />
+  <video className="sm:hidden w-full" autoPlay muted loop playsInline controls poster="/images/live-room-tall.jpg" src="/images/live-room-tall.mp4" aria-label="A host above a viewer, watching the same tennis rally. In the viewer's picture a marker follows the ball." />
+</Frame>
 
-You can build a live show with viewers, a class, a call between a few people, or any app where people need to see each other and share data as it happens.
+## Watch a live in a few lines
+
+Join a room and show the host. The SDK chooses the quality, and comes back by itself after a dropped connection.
+
+<CodeGroup>
+
+```ts Web
+import { Room } from "@allezrtc/client";
+
+const video = document.querySelector("video")!;
+const room = new Room({ url: "ws://localhost:7880/v0/ws", token });
+room.on("track", (track) => {
+  if (track.kind === "video") track.attach(video);
+});
+await room.connect();
+```
+
+```tsx React
+import {
+  RoomAudio, RoomProvider, useConnect, useRemoteTracks, VideoTrack,
+} from "@allezrtc/react";
+
+function Videos() {
+  const tracks = useRemoteTracks().filter((t) => t.kind === "video");
+  return tracks.map((t) => <VideoTrack key={t.trackId} track={t} />);
+}
+
+export function Live({ token }: { token: string }) {
+  const { room } = useConnect({ url: "ws://localhost:7880/v0/ws", token });
+  if (!room) return null;
+  return (
+    <RoomProvider room={room}>
+      <Videos />
+      <RoomAudio />
+    </RoomProvider>
+  );
+}
+```
+
+```dart Flutter
+import 'package:allez/allez.dart';
+
+final room = await LiveRoom.connect(
+  url: Uri.parse('ws://192.168.1.5:7880/v0/ws'),
+  tokenProvider: () async => token,
+);
+
+// In your widget: the host large, everyone else on camera in small squares.
+LiveStage(room: room)
+```
+
+</CodeGroup>
+
+To go live yourself, publish your camera and microphone:
+
+```ts
+await room.publish(await captureCamera());
+await room.publish(await captureMicrophone());
+```
+
+<CardGroup cols={2}>
+  <Card title="Start a server" icon="play" href="/start/run-a-server">
+    One Docker command. It prints the tokens to join with.
+  </Card>
+  <Card title="Web quickstart" icon="globe" href="/start/web">
+    A live page in plain TypeScript.
+  </Card>
+  <Card title="React quickstart" icon="atom" href="/start/react">
+    The same page with hooks and components.
+  </Card>
+  <Card title="Flutter quickstart" icon="mobile" href="/start/flutter">
+    A live screen for Android and iOS.
+  </Card>
+</CardGroup>
 
 ## What you get
 
 <CardGroup cols={2}>
-  <Card title="Live video and audio">
+  <Card title="Live video and audio" href="/guides/media">
     Camera, microphone and screen sharing on the web; camera and microphone on Flutter. Each viewer gets a quality that fits their screen and their network.
   </Card>
-  <Card title="Your own data">
-    Send readings, scores or positions many times a second, next to the video, and match them to the picture on screen.
+  <Card title="Your own data, in time with the picture" href="/guides/data-in-sync">
+    Send readings, scores or positions many times a second, and show each one with the frame it belongs to.
   </Card>
-  <Card title="Roles">
+  <Card title="Roles" href="/guides/roles">
     Hosts run the room, co-hosts join them on camera, and the audience watches. The server checks every action.
   </Card>
-  <Card title="Chat and shared state">
+  <Card title="Chat and shared state" href="/guides/chat-and-state">
     Chat, and values that everyone in the room sees and that stay in step.
   </Card>
-  <Card title="Recording">
+  <Card title="Recording" href="/guides/recording">
     Record a room and send the file to your own storage.
   </Card>
-  <Card title="Streaming out">
+  <Card title="Streaming out" href="/guides/streaming">
     Send the room to YouTube, Twitch, Facebook or any RTMP address, or serve it as HLS.
   </Card>
 </CardGroup>
 
 ## How the parts fit
+
+Allez has two halves: **a server**, one program that passes everyone's video, audio and data around the room, and **the SDKs** in your app. Your backend decides who gets in.
 
 ```mermaid
 flowchart LR
@@ -50,23 +128,11 @@ flowchart LR
 
 Allez has no user accounts. Your backend already knows who your users are, and the token carries that over.
 
-## Start here
+## Go further
 
 <CardGroup cols={2}>
   <Card title="Core ideas" href="/start/core-ideas">
     Rooms, roles, tracks and tokens, in a few minutes.
-  </Card>
-  <Card title="Run a server" href="/start/run-a-server">
-    Start the server on your machine with Docker.
-  </Card>
-  <Card title="Web quickstart" href="/start/web">
-    A live page in plain TypeScript.
-  </Card>
-  <Card title="React quickstart" href="/start/react">
-    The same page with hooks and components.
-  </Card>
-  <Card title="Flutter quickstart" href="/start/flutter">
-    A live screen for Android and iOS.
   </Card>
   <Card title="Example app" href="/start/example-app">
     A complete live class, to run and to copy from.
@@ -75,6 +141,4 @@ Allez has no user accounts. Your backend already knows who your users are, and t
 
 ## Before you choose it
 
-Allez is early software. Some things to know now:
-
-- Until version 1.0, an update may need the server and the SDKs to change together. Use the same `0.x` version for all of them.
+Allez is early software. Until version 1.0, an update may need the server and the SDKs to change together. Use the same `0.x` version for all of them.
