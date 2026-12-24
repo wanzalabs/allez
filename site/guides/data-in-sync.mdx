@@ -58,7 +58,7 @@ final score = samples['server']?.payload as Map<String, Object?>?;
 
 | The sender publishes | Result |
 |---|---|
-| Camera **and microphone** | Exact: the browser reports when the frame was captured |
+| Camera **and microphone** | The frame on screen, or the one before it: the browser reports when the frame was captured |
 | Camera only | An estimate. It runs late by about the time the sender's upload takes |
 
 So publish a microphone along with the camera when the match matters.
