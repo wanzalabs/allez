@@ -85,7 +85,13 @@ jobs:
         working-directory: examples/class/server
 
   image:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
@@ -95,8 +101,8 @@ jobs:
           file: server/Dockerfile
           load: true
           tags: allez
-          cache-from: type=gha,scope=amd64
-          cache-to: type=gha,scope=amd64,mode=max
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,scope=${{ matrix.arch }},mode=max
       - name: Start it as the docs say
         run: |
           docker run -d --name allez -v allez:/data \
@@ -107,12 +113,20 @@ jobs:
           docker exec allez allez dev token ann audience --name Ann | grep -q '^eyJ'
           docker logs allez > dev.log 2>&1
           docker image ls allez
+          docker image inspect -f '{{.Architecture}}' allez | grep -x ${{ matrix.arch }}
       - uses: pnpm/action-setup@v4
         with: { package_json_file: web/package.json }
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
       - run: pnpm install --frozen-lockfile && pnpm --filter @allez/client build
         working-directory: web
+      - name: A browser, where the machine has no Chrome
+        if: matrix.arch == 'arm64'
+        run: |
+          npx --yes playwright@1.66.1 install --with-deps --no-shell chromium
+          chrome=$(find ~/.cache/ms-playwright -type f -name chrome | head -1)
+          "$chrome" --version
+          echo "CHROME=$chrome" >> "$GITHUB_ENV"
       - name: A viewer sees and hears a host, with the docs' own code
         run: node scripts/quickstart-test.mjs dev.log
       - name: Recording and streaming work
