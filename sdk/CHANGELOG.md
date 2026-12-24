@@ -1,4 +1,4 @@
-## Unreleased
+## 0.1.2
 
 - `atFrame` could give data up to two frames late. It now matches the frame on screen, or the one before it.
 
