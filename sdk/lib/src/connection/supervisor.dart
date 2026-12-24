@@ -11,7 +11,7 @@ import 'package:allez/src/signaling/signal_transport.dart';
 import 'package:allez/src/util/logger.dart';
 
 /// SDK version sent to the server.
-const allezSdkVersion = '0.1.0';
+const allezSdkVersion = '0.1.1';
 
 /// Close codes after which the SDK must not reconnect.
 const fatalCloseCodes = {4001, 4003, 4009, 4010, 4400};
