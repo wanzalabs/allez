@@ -5,6 +5,7 @@ import 'package:allez/src/api/exceptions.dart';
 import 'package:allez/src/media/frame_hold.dart';
 import 'package:allez/src/media/media_engine.dart';
 import 'package:allez/src/media/mediasoup/stats_report.dart';
+import 'package:allez/src/media/playout_time.dart';
 import 'package:allez/src/protocol/generated/protocol.dart' as wire;
 import 'package:allez/src/signaling/signal_client.dart';
 import 'package:allez/src/util/ids.dart';
@@ -47,9 +48,6 @@ final class MediasoupEngine implements MediaEngine {
   final _producers = <String, ms.Producer>{};
   final _consumers = <String, ms.Consumer>{};
   final _holds = <String, FrameHold>{};
-
-  /// Milliseconds from the NTP epoch (1900) to the Unix epoch (1970).
-  static const _ntpToUnixMs = 2208988800000;
 
   final _dataProducerWaiters = <String, Completer<ms.DataProducer>>{};
   final _dataConsumerWaiters = <String, Completer<ms.DataConsumer>>{};
@@ -320,11 +318,10 @@ final class MediasoupEngine implements MediaEngine {
         width: (v['frameWidth'] as num?)?.toInt(),
         height: (v['frameHeight'] as num?)?.toInt(),
         bytes: (v['bytesReceived'] as num?)?.toInt() ?? 0,
-        playoutCaptureMs: switch (v['estimatedPlayoutTimestamp']) {
-          // NTP ms (since 1900) -> Unix ms.
-          final num ntp when ntp > _ntpToUnixMs => ntp.toInt() - _ntpToUnixMs,
-          _ => null,
-        },
+        playoutCaptureMs: playoutCaptureMs(
+          v['estimatedPlayoutTimestamp'],
+          readAtUs: r.timestamp,
+        ),
       );
     }
     return const InboundVideo(frames: 0);
