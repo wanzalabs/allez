@@ -50,6 +50,21 @@ const chrome = spawn(chromePath, [
   "about:blank",
 ], { stdio: "ignore" });
 
+// Keeps every connection of the page, to say how far it came if the test fails.
+const KEEP = `const Real = RTCPeerConnection; window.connections = [];
+  window.RTCPeerConnection = class extends Real { constructor(...args) { super(...args); connections.push(this); } };`;
+const DESCRIBE = `(async () => {
+  const lines = [];
+  for (const connection of connections) {
+    lines.push("connection: " + connection.connectionState);
+    for (const s of (await connection.getStats()).values()) {
+      if (s.type.endsWith("-candidate")) lines.push("  " + s.type + " " + s.protocol + " " + s.address + ":" + s.port);
+      if (s.type === "candidate-pair") lines.push("  pair " + s.state + ", sent " + s.bytesSent + ", received " + s.bytesReceived + ", checks " + s.requestsSent + ", answers " + s.responsesReceived);
+    }
+  }
+  return lines.join("\\n");
+})()`;
+
 /** One tab, driven over the DevTools protocol. */
 async function tab() {
   const target = await (await fetch("http://127.0.0.1:9344/json/new?about:blank", { method: "PUT" })).json();
@@ -65,12 +80,15 @@ async function tab() {
     waiting.set(++last, done);
     socket.send(JSON.stringify({ id: last, method, params }));
   });
-  const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true })).result?.value;
+  const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result?.value;
   return { send, evaluate };
 }
 
 async function joinRoom(name, token) {
   const it = await tab();
+  tabs.set(name, it);
+  await it.send("Page.enable");
+  await it.send("Page.addScriptToEvaluateOnNewDocument", { source: KEEP });
   await it.send("Page.navigate", { url: "http://localhost:5188/" });
   await until(`${name}'s page`, 20, () => it.evaluate("document.readyState === 'complete' && !!document.querySelector('#join button')"));
   await sleep(500);
@@ -83,6 +101,7 @@ async function joinRoom(name, token) {
   return it;
 }
 
+const tabs = new Map();
 let failed;
 try {
   await until("the page's server", 30, () => fetch("http://localhost:5188/").then((r) => r.ok));
@@ -102,6 +121,7 @@ try {
   console.log(`viewer: sees ${first.width}x${first.height} video, and hears sound`);
 } catch (error) {
   failed = error;
+  for (const [name, it] of tabs) console.error(`${name}\n${await it.evaluate(DESCRIBE)}`);
 } finally {
   chrome.kill();
   vite.kill();
