@@ -88,8 +88,25 @@ jobs:
             npm publish "$RUNNER_TEMP/allezrtc-$name-$version.tgz" --access public
           done
 
-  pub:
+  pub-new:
     needs: test
+    runs-on: ubuntu-latest
+    outputs: { new: "${{ steps.look.outputs.new }}" }
+    steps:
+      - name: Is this version on pub.dev already?
+        id: look
+        run: |
+          code=$(curl -sS -o found.json -w '%{http_code}' https://pub.dev/api/packages/allez)
+          [ "$code" = 200 ] || [ "$code" = 404 ]
+          if [ "$code" = 200 ] && jq -e --arg v "${GITHUB_REF_NAME#v}" 'any(.versions[]; .version == $v)' found.json; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  pub:
+    needs: pub-new
+    if: needs.pub-new.outputs.new == 'true'
     # pub.dev trusts this workflow by its identity too.
     permissions: { contents: read, id-token: write }
     uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
