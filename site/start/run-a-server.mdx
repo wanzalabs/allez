@@ -126,7 +126,7 @@ Open `http://localhost:7880/inspect` while people are in a room. The page shows 
     The server found no network address, so only apps on the same machine can connect. Join a network and restart it, or use `--announce`.
   </Accordion>
   <Accordion title="The port is taken">
-    Start it with `--port` and another number, and use that number in your app too.
+    Start it with `--port` and another number, and use that number in your app too. For the video ports, set `ALLEZ_RTC_PORTS` to two others, such as `40010-40011`. With Docker, publish the new ports instead of the old ones.
   </Accordion>
 </AccordionGroup>
 

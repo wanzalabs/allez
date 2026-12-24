@@ -39,6 +39,6 @@ WORKDIR /data
 # Where `allez dev` keeps its secret and recordings.
 ENV ALLEZ_DEV_DIR=/data
 VOLUME /data
-EXPOSE 7880/tcp 40000-40199/udp
+EXPOSE 7880/tcp 40000-40001/udp
 HEALTHCHECK --interval=10s --timeout=3s --start-period=5s CMD curl -fsS http://127.0.0.1:7880/healthz || exit 1
 ENTRYPOINT ["allez"]
