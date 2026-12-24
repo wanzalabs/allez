@@ -1,6 +1,6 @@
 "use client";
 
-import { RoomAudio, useRemoteTracks, useRoom, useSelf, useSendHealth, useTracks } from "@allez/react";
+import { RoomAudio, useRemoteTracks, useRoom, useSelf, useSendHealth, useTracks } from "@allezrtc/react";
 import { AlertTriangle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 

@@ -1,13 +1,13 @@
 "use client";
 
-import type { RemoteTrack } from "@allez/client";
-import { VideoTrack } from "@allez/react";
+import type { RemoteTrack } from "@allezrtc/client";
+import { VideoTrack } from "@allezrtc/react";
 import { type ReactNode, useEffect, useRef } from "react";
 
 import { Avatar } from "@/ui/Avatar";
 
 import { LocalPreview } from "./LocalPreview";
-import { arrangeScene, type Scene, type StageVideo } from "@allez/client";
+import { arrangeScene, type Scene, type StageVideo } from "@allezrtc/client";
 import type { Orientation } from "./types";
 
 /** A video the stage can show: the host's camera, their screen share, or a guest's. */

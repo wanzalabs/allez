@@ -1,4 +1,4 @@
-import type { Emitter } from "@allez/client";
+import type { Emitter } from "@allezrtc/client";
 import { useCallback, useRef, useSyncExternalStore } from "react";
 
 type AnyEmitter = Pick<Emitter<Record<string, unknown>>, "on">;

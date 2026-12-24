@@ -1,4 +1,4 @@
-import { type LocalTrack, type RemoteTrack, setSpeaker } from "@allez/client";
+import { type LocalTrack, type RemoteTrack, setSpeaker } from "@allezrtc/client";
 import { type CSSProperties, useEffect, useRef, type VideoHTMLAttributes } from "react";
 
 import { useRemoteTracks } from "./hooks.js";

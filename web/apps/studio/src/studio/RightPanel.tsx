@@ -1,6 +1,6 @@
 "use client";
 
-import { useInvites, useParticipants, useSelf } from "@allez/react";
+import { useInvites, useParticipants, useSelf } from "@allezrtc/react";
 import { Eye, MessageSquare, UserX, Users } from "lucide-react";
 import { useState } from "react";
 

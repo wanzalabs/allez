@@ -24,8 +24,8 @@ async function draw(track: RemoteTrack, label: HTMLElement) {
 ```
 
 ```tsx React
-import type { RemoteTrack } from "@allez/client";
-import { useDataAtFrame, useRoom, VideoTrack } from "@allez/react";
+import type { RemoteTrack } from "@allezrtc/client";
+import { useDataAtFrame, useRoom, VideoTrack } from "@allezrtc/react";
 import { useEffect } from "react";
 
 function Match({ track }: { track: RemoteTrack }) {
@@ -86,7 +86,7 @@ curl -X POST "http://localhost:7880/v0/rooms/dev/egress" \
 **3. Read it** next to any HLS player that can tell you the date of the moment on screen:
 
 ```ts
-import { HlsData } from "@allez/client";
+import { HlsData } from "@allezrtc/client";
 
 const data = new HlsData("https://live.example.com/hls/EGRESS_ID/index.m3u8");
 const stop = data.start();

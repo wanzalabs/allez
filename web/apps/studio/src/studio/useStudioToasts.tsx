@@ -1,6 +1,6 @@
 "use client";
 
-import type { Room } from "@allez/client";
+import type { Room } from "@allezrtc/client";
 import { AlertTriangle } from "lucide-react";
 import { useCallback, useEffect } from "react";
 

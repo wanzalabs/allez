@@ -1,6 +1,6 @@
 "use client";
 
-import { RoomProvider, useConnect } from "@allez/react";
+import { RoomProvider, useConnect } from "@allezrtc/react";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { base, storageKey } from "@/lib/paths";

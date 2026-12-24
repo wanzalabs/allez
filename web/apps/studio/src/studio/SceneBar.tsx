@@ -1,6 +1,6 @@
 "use client";
 
-import { arrangeScene, type Scene, type SceneLayout, type StageVideo } from "@allez/client";
+import { arrangeScene, type Scene, type SceneLayout, type StageVideo } from "@allezrtc/client";
 import type { Orientation } from "./types";
 
 const LAYOUTS: { layout: SceneLayout; label: string; hint: string }[] = [

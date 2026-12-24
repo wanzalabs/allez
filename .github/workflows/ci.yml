@@ -118,7 +118,7 @@ jobs:
         with: { package_json_file: web/package.json }
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
-      - run: pnpm install --frozen-lockfile && pnpm --filter @allez/client build
+      - run: pnpm install --frozen-lockfile && pnpm --filter @allezrtc/client build
         working-directory: web
       - name: A browser, where the machine has no Chrome
         if: matrix.arch == 'arm64'

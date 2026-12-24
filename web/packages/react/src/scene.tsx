@@ -1,4 +1,4 @@
-import { arrangeScene, type Orientation, parseScene, type Scene, SCENE_KEY, type StageVideo } from "@allez/client";
+import { arrangeScene, type Orientation, parseScene, type Scene, SCENE_KEY, type StageVideo } from "@allezrtc/client";
 import { type CSSProperties, type ReactNode, useCallback } from "react";
 
 import { VideoTrack } from "./components.js";

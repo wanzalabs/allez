@@ -3,7 +3,7 @@ title: "React quickstart"
 description: "A live page with hooks and components."
 ---
 
-`@allez/react` adds hooks and components on top of the [web SDK](/start/web). It works with React 18 and newer.
+`@allezrtc/react` adds hooks and components on top of the [web SDK](/start/web). It works with React 18 and newer.
 
 **Before you start:** [run a server](/start/run-a-server) and keep its terminal open. You also need Node.js and pnpm.
 
@@ -17,8 +17,8 @@ Make a folder called `my-live` with these files:
   "private": true,
   "type": "module",
   "dependencies": {
-    "@allez/client": "^0.1.0",
-    "@allez/react": "^0.1.0",
+    "@allezrtc/client": "^0.1.0",
+    "@allezrtc/react": "^0.1.0",
     "react": "^19",
     "react-dom": "^19"
   },
@@ -66,7 +66,7 @@ If you already have a React app, add the two packages to it instead.
 ```tsx main.tsx
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { captureCamera, captureMicrophone } from "@allez/client";
+import { captureCamera, captureMicrophone } from "@allezrtc/client";
 import {
   RoomAudio,
   RoomProvider,
@@ -78,7 +78,7 @@ import {
   useRoom,
   useSelf,
   VideoTrack,
-} from "@allez/react";
+} from "@allezrtc/react";
 
 function Stage() {
   const room = useRoom();
@@ -166,7 +166,7 @@ The second window plays the host's video.
 `useConnect` reads its options when it connects. To move to another room, give it a second argument that changes with the room:
 
 ```tsx
-import { RoomProvider, useConnect } from "@allez/react";
+import { RoomProvider, useConnect } from "@allezrtc/react";
 
 function Lesson({ roomId }: { roomId: string }) {
   const { room } = useConnect(

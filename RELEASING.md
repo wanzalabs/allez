@@ -11,7 +11,7 @@ The server, the image and the packages share one version.
 | What | Where |
 |---|---|
 | The server | `ghcr.io/wanzalabs/allez`, tagged `0.2.0`, `0.2` and `latest` |
-| `@allez/client` and `@allez/react` | npm |
+| `@allezrtc/client` and `@allezrtc/react` | npm |
 | `allez` | pub.dev |
 
 If one of them fails, run its job again. It publishes nothing while the repository is private.
@@ -25,8 +25,8 @@ npm and pub.dev let a workflow publish only packages that exist already. So the 
 ```bash
 # npm: sign in with `npm login` first
 cd web && pnpm install && pnpm --filter "./packages/*" build
-pnpm --filter @allez/client publish
-pnpm --filter @allez/react publish
+pnpm --filter @allezrtc/client publish
+pnpm --filter @allezrtc/react publish
 
 # pub.dev
 cd sdk && flutter pub publish

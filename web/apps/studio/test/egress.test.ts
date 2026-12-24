@@ -1,4 +1,4 @@
-import type { Egress } from "@allez/client";
+import type { Egress } from "@allezrtc/client";
 import { describe, expect, it } from "vitest";
 
 import { othersRecordings, outputRequest } from "../src/lib/egress";

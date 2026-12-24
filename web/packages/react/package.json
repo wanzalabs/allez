@@ -1,5 +1,5 @@
 {
-  "name": "@allez/react",
+  "name": "@allezrtc/react",
   "version": "0.1.0",
   "description": "React hooks and components for Allez.",
   "license": "Apache-2.0",
@@ -30,7 +30,7 @@
     "react": ">=18"
   },
   "dependencies": {
-    "@allez/client": "workspace:^"
+    "@allezrtc/client": "workspace:^"
   },
   "devDependencies": {
     "@testing-library/react": "^16",

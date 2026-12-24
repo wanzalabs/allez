@@ -1,4 +1,4 @@
-import { type DeviceList, listDevices, type LocalTrack, type RemoteTrack } from "@allez/client";
+import { type DeviceList, listDevices, type LocalTrack, type RemoteTrack } from "@allezrtc/client";
 import { useEffect, useState } from "react";
 
 import { useEmitterValue } from "./store.js";

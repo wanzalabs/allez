@@ -1,4 +1,4 @@
-import type { Participant, Track } from "@allez/client";
+import type { Participant, Track } from "@allezrtc/client";
 import { expect, it } from "vitest";
 
 import { hostsOnAir, sendingOf } from "../src/lib/live";

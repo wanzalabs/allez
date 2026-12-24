@@ -27,7 +27,7 @@ room.on("disconnected", ({ reason }) => console.log("it's over:", reason));
 ```
 
 ```tsx React
-import { useConnectionState } from "@allez/react";
+import { useConnectionState } from "@allezrtc/react";
 
 function Banner() {
   return useConnectionState() === "reconnecting" ? <p>Reconnecting…</p> : null;
@@ -119,7 +119,7 @@ A host wants to know if their own connection is good enough. On the web:
 <CodeGroup>
 
 ```ts Web
-import { gradeHealth } from "@allez/client";
+import { gradeHealth } from "@allezrtc/client";
 
 const timer = setInterval(async () => {
   const { grade, issues } = gradeHealth(await camera.stats(), await microphone.stats());
@@ -128,7 +128,7 @@ const timer = setInterval(async () => {
 ```
 
 ```tsx React
-import { useLocalTracks, useSendHealth } from "@allez/react";
+import { useLocalTracks, useSendHealth } from "@allezrtc/react";
 
 function Health() {
   const tracks = useLocalTracks();

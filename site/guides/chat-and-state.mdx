@@ -18,7 +18,7 @@ await room.chat.send("Hello!");
 ```
 
 ```tsx React
-import { useChat } from "@allez/react";
+import { useChat } from "@allezrtc/react";
 
 function Chat() {
   const { messages, chat } = useChat();
@@ -97,7 +97,7 @@ console.log(room.sharedState.get("slide")?.value);
 ```
 
 ```tsx React
-import { useSharedState } from "@allez/react";
+import { useSharedState } from "@allezrtc/react";
 
 function Slide() {
   const { entry, state } = useSharedState("slide");

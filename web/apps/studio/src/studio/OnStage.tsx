@@ -1,7 +1,7 @@
 "use client";
 
-import type { Participant } from "@allez/client";
-import { useParticipants, useSelf, useTracks } from "@allez/react";
+import type { Participant } from "@allezrtc/client";
+import { useParticipants, useSelf, useTracks } from "@allezrtc/react";
 import { Mic, MicOff, MonitorUp, UserMinus, UserX, Users, VideoOff } from "lucide-react";
 
 import { hostsOnAir, sendingOf } from "@/lib/live";

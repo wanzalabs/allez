@@ -1,6 +1,6 @@
 "use client";
 
-import { useInvites, useParticipants, useRoom, useSelf } from "@allez/react";
+import { useInvites, useParticipants, useRoom, useSelf } from "@allezrtc/react";
 import { UserPlus } from "lucide-react";
 
 import { Avatar } from "@/ui/Avatar";

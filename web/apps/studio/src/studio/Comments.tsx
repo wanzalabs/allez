@@ -1,6 +1,6 @@
 "use client";
 
-import { useChat, useParticipants, useSelf } from "@allez/react";
+import { useChat, useParticipants, useSelf } from "@allezrtc/react";
 import { MessageSquare, Send, Trash2, UserX } from "lucide-react";
 import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 

@@ -1,5 +1,5 @@
 {
-  "name": "@allez/client",
+  "name": "@allezrtc/client",
   "version": "0.1.0",
   "description": "Allez for the browser: rooms, live media, data tracks.",
   "license": "Apache-2.0",
