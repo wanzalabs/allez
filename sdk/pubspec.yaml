@@ -3,6 +3,8 @@ description: >-
   Live video, audio and data rooms for Android and iOS. Connects to Allez, an
   open-source server that you run yourself.
 version: 0.1.0
+homepage: https://allez.wanzalabs.com
+documentation: https://allez.wanzalabs.com/start/flutter
 repository: https://github.com/wanzalabs/allez
 issue_tracker: https://github.com/wanzalabs/allez/issues
 topics:

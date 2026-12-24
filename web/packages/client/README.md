@@ -16,4 +16,8 @@ await room.connect();
 await room.chat.send("hi");
 ```
 
+- **[Quickstart](https://allez.wanzalabs.com/start/web):** a host and a viewer in a room, step by step.
+- **[Reference](https://allez.wanzalabs.com/reference/web):** everything the package has.
+- **[Run a server](https://allez.wanzalabs.com/start/run-a-server):** the package connects to an Allez server, which you run yourself.
+
 License: [Apache 2.0](LICENSE).

@@ -1,6 +1,6 @@
 # @allezrtc/react
 
-React hooks and components for [`@allezrtc/client`](../client).
+React hooks and components for [`@allezrtc/client`](https://www.npmjs.com/package/@allezrtc/client).
 
 ```tsx
 import { RoomAudio, RoomProvider, useConnect, useRemoteTracks, VideoTrack } from "@allezrtc/react";
@@ -29,5 +29,7 @@ export function Live({ token }: { token: string }) {
 - **Devices:** `useDevices`.
 - **Components:** `<VideoTrack>` (a remote video reports its visibility and size, which picks the quality), `<AudioTrack>`, `<RoomAudio>`.
 - **Anything else:** `useEmitterValue(emitter, events, read)` for any room or track event.
+
+**Docs:** [Quickstart](https://allez.wanzalabs.com/start/react) · [Reference](https://allez.wanzalabs.com/reference/react) · [Run a server](https://allez.wanzalabs.com/start/run-a-server)
 
 License: [Apache 2.0](LICENSE).

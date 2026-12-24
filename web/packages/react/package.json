@@ -4,7 +4,7 @@
   "description": "React hooks and components for Allez.",
   "license": "Apache-2.0",
   "repository": { "type": "git", "url": "git+https://github.com/wanzalabs/allez.git", "directory": "web/packages/react" },
-  "homepage": "https://github.com/wanzalabs/allez#readme",
+  "homepage": "https://allez.wanzalabs.com",
   "bugs": "https://github.com/wanzalabs/allez/issues",
   "keywords": ["react", "live-video", "webrtc", "live-streaming", "video-call", "realtime"],
   "publishConfig": { "access": "public" },

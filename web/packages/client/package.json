@@ -4,7 +4,7 @@
   "description": "Allez for the browser: rooms, live media, data tracks.",
   "license": "Apache-2.0",
   "repository": { "type": "git", "url": "git+https://github.com/wanzalabs/allez.git", "directory": "web/packages/client" },
-  "homepage": "https://github.com/wanzalabs/allez#readme",
+  "homepage": "https://allez.wanzalabs.com",
   "bugs": "https://github.com/wanzalabs/allez/issues",
   "keywords": ["live-video", "webrtc", "live-streaming", "video-call", "realtime"],
   "publishConfig": { "access": "public" },

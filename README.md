@@ -43,7 +43,7 @@ room.on("track", (track) => {
 await room.connect();
 ```
 
-Step by step, in the docs: [Web](site/start/web.mdx) · [React](site/start/react.mdx) · [Flutter](site/start/flutter.mdx)
+Step by step, in the docs: [Web](https://allez.wanzalabs.com/start/web) · [React](https://allez.wanzalabs.com/start/react) · [Flutter](https://allez.wanzalabs.com/start/flutter)
 
 ## SDKs
 
@@ -53,7 +53,7 @@ Step by step, in the docs: [Web](site/start/web.mdx) · [React](site/start/react
 | **React** | [`@allezrtc/react`](web/packages/react) | Browsers |
 | **Flutter** | [`allez`](sdk) | Android and iOS |
 
-To build one for another platform, start with the [protocol](site/reference/protocol.mdx).
+To build one for another platform, start with the [protocol](https://allez.wanzalabs.com/reference/protocol).
 
 ## Example app
 
@@ -61,20 +61,15 @@ To build one for another platform, start with the [protocol](site/reference/prot
 
 ## Documentation
 
-The docs are in [`site/`](site). To read them in a browser:
-
-```bash
-cd site
-npx mint dev
-```
+Everything is at **[allez.wanzalabs.com](https://allez.wanzalabs.com)**. Good places to start:
 
 | | |
 |---|---|
-| [Core ideas](site/start/core-ideas.mdx) | Rooms, roles, tracks and tokens |
-| [Run a server](site/start/run-a-server.mdx) | With Docker, or built from source |
-| [Production](site/hosting/production.mdx) | On a server for real people |
-| [Server API](site/reference/server-api.mdx) | Control rooms from your backend |
-| [Server settings](site/reference/server-settings.mdx) | Every environment variable |
+| [Core ideas](https://allez.wanzalabs.com/start/core-ideas) | Rooms, roles, tracks and tokens |
+| [Run a server](https://allez.wanzalabs.com/start/run-a-server) | With Docker, or built from source |
+| [Production](https://allez.wanzalabs.com/hosting/production) | On a server for real people |
+| [Server API](https://allez.wanzalabs.com/reference/server-api) | Control rooms from your backend |
+| [Server settings](https://allez.wanzalabs.com/reference/server-settings) | Every environment variable |
 
 ## What's in this repository
 
@@ -85,7 +80,7 @@ npx mint dev
 | [`sdk/`](sdk) | The Flutter SDK |
 | [`protocol/`](protocol) | The messages between the server and the SDKs, and the code generator |
 | [`examples/`](examples) | Example apps |
-| [`site/`](site) | The documentation |
+| [`site/`](site) | The documentation. To see your changes: `cd site && npx mint dev` |
 
 ## Contributing
 

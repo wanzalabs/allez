@@ -11,8 +11,9 @@ final room = await LiveRoom.connect(
 );
 ```
 
-- **[Quickstart](https://github.com/wanzalabs/allez/blob/main/site/start/flutter.mdx):** a live screen, step by step.
-- **[Reference](https://github.com/wanzalabs/allez/blob/main/site/reference/flutter.mdx):** everything the package has.
+- **[Quickstart](https://allez.wanzalabs.com/start/flutter):** a live screen, step by step.
+- **[Reference](https://allez.wanzalabs.com/reference/flutter):** everything the package has.
+- **[Run a server](https://allez.wanzalabs.com/start/run-a-server):** the package connects to a server that you run yourself.
 - **[Example app](https://github.com/wanzalabs/allez/tree/main/examples/class):** a complete live class.
 
 It needs Flutter 3.32 or newer, Android 7.0 (API 24) or newer, and a real device for the camera on iOS.
