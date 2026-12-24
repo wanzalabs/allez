@@ -1,0 +1,73 @@
+---
+title: "Example app"
+description: "A complete live fitness class, to run and to copy from."
+---
+
+The repository has a complete small app: a live fitness class for Android and iOS, in Flutter, with its own backend. The coach is on everyone's screen, and sees every member who trains.
+
+| Folder | |
+|---|---|
+| `examples/class/app` | The app, for coaches and members |
+| `examples/class/server` | The backend: sign-in, the list of classes, and tokens. Node, without dependencies |
+
+## Run it
+
+<Steps>
+  <Step title="Start the live server">
+    [Build it](/start/run-a-server) and start `allez dev`.
+  </Step>
+  <Step title="Start the backend">
+    You need Node.js 22.18 or newer.
+
+    ```bash
+    cd examples/class/server
+    ALLEZ_TOKEN_SECRET=$(cat ~/.allez/dev-secret) npm start
+    ```
+  </Step>
+  <Step title="Start the app">
+    On an Android emulator or the iOS simulator:
+
+    ```bash
+    cd examples/class/app
+    flutter run
+    ```
+
+    On a phone on the same Wi-Fi, with your computer's address:
+
+    ```bash
+    flutter run --release --dart-define=BACKEND_URL=http://192.168.1.5:8080
+    ```
+  </Step>
+  <Step title="Join from two devices">
+    Sign in on one as a coach and start a class. Sign in on the other as a member and join it.
+  </Step>
+</Steps>
+
+The iOS simulator has no camera, so use it to watch.
+
+## Find the code for a feature
+
+The files are in `examples/class/app/lib`, unless the table says otherwise.
+
+| Feature | File | Guide |
+|---|---|---|
+| Who may do what | `live.ts` in `examples/class/server` | [Roles and permissions](/guides/roles) |
+| Join, watch or go on camera | `session/class_session.dart` | [Co-hosts](/guides/co-hosts) |
+| See yourself before you join | `session/preview.dart` | [Camera, microphone and screen](/guides/media) |
+| A rep count that changes with the coach's video | `session/class_session.dart` | [Data matched to the picture](/guides/data-in-sync) |
+| Each member's reps on their tile | `ui/reps.dart` | [Custom data](/guides/data) |
+| One rest timer on every phone | `session/workout.dart` | [Chat and shared state](/guides/chat-and-state) |
+| Chat with replies and an unread count | `ui/chat.dart` | [Chat and shared state](/guides/chat-and-state) |
+| Mute, ask to unmute, invite, remove | `session/coach_actions.dart` | [Moderation](/guides/moderation) |
+| Follow the host's spotlight and shared screen | `session/stage.dart` | [Layouts](/guides/layouts#follow-the-scene-in-your-own-design) |
+| Reconnecting, removed, class over | `screens/class_screen.dart` | [Reconnects and connection quality](/guides/connection) |
+
+## Try it with Studio
+
+Start [Studio](/hosting/studio) on the same live server. The class is in its list of live rooms: go on air beside the coach, share a screen or put a member in the spotlight, and the phones follow.
+
+## Before you use it for real
+
+- The sign-in accepts any name. Use your own.
+- The backend keeps everything in memory, so a restart signs everyone out.
+- The app allows `http` and `ws` to reach your computer. Use `https` and `wss`, and remove `usesCleartextTraffic` from the Android manifest.

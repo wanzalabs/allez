@@ -1,0 +1,127 @@
+---
+title: "Webhooks"
+description: "Hear about rooms from your backend, and act on them."
+---
+
+The server can tell your backend what happens: a room started, someone joined, a recording is ready. It sends a `POST` with JSON to an address of yours.
+
+## Turn them on
+
+```bash Server settings
+ALLEZ_WEBHOOK_URL=https://api.example.com/allez
+ALLEZ_WEBHOOK_SECRET=A_SECRET_OF_AT_LEAST_32_CHARACTERS
+ALLEZ_WEBHOOK_DIR=/var/lib/allez/webhooks
+```
+
+`ALLEZ_WEBHOOK_DIR` is a folder for events that wait to be sent, so a restart loses none. The dev server picks one itself.
+
+## Receive them
+
+Check the signature before you trust an event.
+
+```ts webhook.ts
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { createServer } from "node:http";
+
+const secret = process.env.ALLEZ_WEBHOOK_SECRET!;
+
+function isGenuine(header: string, body: string): boolean {
+  const parts = header.split(",").map((part) => part.split("=") as [string, string]);
+  const time = parts.find(([name]) => name === "t")?.[1];
+  if (!time || Math.abs(Date.now() / 1000 - Number(time)) > 300) return false;
+
+  const expected = createHmac("sha256", secret).update(`${time}.${body}`).digest();
+  return parts
+    .filter(([name]) => name === "v1")
+    .some(([, hex]) => {
+      const given = Buffer.from(hex, "hex");
+      return given.length === expected.length && timingSafeEqual(given, expected);
+    });
+}
+
+createServer(async (request, response) => {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(chunk as Buffer);
+  const body = Buffer.concat(chunks).toString("utf8");
+
+  if (!isGenuine(String(request.headers["allez-signature"] ?? ""), body)) {
+    response.writeHead(401).end();
+    return;
+  }
+  const event = JSON.parse(body) as { id: string; type: string; data: unknown };
+  console.log(event.type, event.data);
+  response.writeHead(204).end();
+}).listen(8080);
+```
+
+Use the body exactly as it came. If a framework parses it first, the signature won't match.
+
+- **Answer quickly** with any 2xx status. The server waits 10 seconds.
+- **An event can come twice.** Keep the `id` (also in the header `Allez-Event-Id`) and skip those you have seen.
+- **Events can come out of order.** Use `created_at` (ms) when the order matters.
+- **If your backend is down,** the server tries again after 1 second, then 2, 4 and so on, up to an hour apart, for 24 hours. After that the event is moved to a `dead` folder in `ALLEZ_WEBHOOK_DIR`.
+
+## What an event looks like
+
+```json
+{
+  "id": "ev_5b1c",
+  "type": "participant.joined",
+  "created_at": 1767225600000,
+  "app": "default",
+  "data": {
+    "room_id": "lesson-42",
+    "user_id": "ann",
+    "session_id": "4e1f",
+    "role": "audience",
+    "at": 1767225600000
+  }
+}
+```
+
+| Type | When | `data` |
+|---|---|---|
+| `room.started` | The first person joined, or your backend created the room | `room_id`, `started_at` (ms) |
+| `room.ended` | The room is over | The same, with `ended_at` (ms) and `reason`: `host_ended`, `api` or `empty_timeout` |
+| `participant.joined` | Someone is in | `room_id`, `user_id`, `session_id`, `role`, `at` (ms) |
+| `participant.left` | Someone is gone | The same, with `reason`: `leave`, `timeout`, `kicked` or `replaced` |
+| `role.changed` | Someone became a co-host or a viewer | `room_id`, `user_id`, `from`, `to`, `by` |
+| `track.published` | A camera, microphone or screen started | `room_id`, `user_id`, `track_id`, `kind`, `source` |
+| `track.unpublished` | It stopped | The same |
+| `egress.started` | A recording or stream is running | The output, as in [Recording](/guides/recording) |
+| `egress.ended` | It is complete, with its files | The same |
+| `egress.failed` | It gave up | The same, with `error` |
+| `usage.room` | The room is over | `room_id`, `participant_minutes` (`video`, `audio`, `data`), `egress_minutes`, `bytes_out` |
+
+A short loss of connection isn't a leave. `participant.left` comes when the person really is gone.
+
+## Call the server from your backend
+
+The same backend can act on rooms, over HTTP. Set a secret of at least 32 characters in `ALLEZ_API_SECRET`, and send it with each request:
+
+```bash
+curl "https://live.example.com/v0/rooms/lesson-42" \
+  -H "authorization: Bearer $ALLEZ_API_SECRET"
+```
+
+Without `ALLEZ_API_SECRET`, only [tokens for your backend](/guides/tokens#tokens-for-your-backend) are accepted. The dev server asks for nothing, so the other examples in these guides leave the header out.
+
+| Request | Does |
+|---|---|
+| `POST /v0/rooms` | Creates a room, with its own policy |
+| `GET /v0/rooms/{room}` | Shows a live room |
+| `POST /v0/rooms/{room}/end` | Ends it |
+| `POST /v0/rooms/{room}/participants/{user}/kick` | Removes someone |
+| `PATCH /v0/rooms/{room}/state` | Changes the shared state |
+| `POST /v0/rooms/{room}/data/{topic}` | Sends data samples |
+| `/v0/rooms/{room}/egress` | Starts, lists and stops recordings and streams |
+
+Creating a room first is optional. Do it when a room needs rules of its own:
+
+```bash
+curl -X POST "http://localhost:7880/v0/rooms" \
+  -H "content-type: application/json" \
+  -d '{"room_id":"lesson-42","policy":{"max_participants":50,"cohost_mode":"invite_only"}}'
+```
+
+A room that nobody joins closes after its empty time, 60 seconds by default. Create it shortly before people arrive, or give it a longer `empty_timeout_ms`.

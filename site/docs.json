@@ -1,0 +1,67 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Allez",
+  "description": "Live rooms for video, audio and data: a server you run, and SDKs for web, React and Flutter.",
+  "colors": { "primary": "#000000", "light": "#FFFFFF", "dark": "#000000" },
+  "background": { "color": { "light": "#FFFFFF", "dark": "#0A0A0A" } },
+  "favicon": "/favicon.svg",
+  "logo": { "light": "/logo/light.svg", "dark": "/logo/dark.svg" },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Getting started",
+        "pages": ["index", "start/core-ideas", "start/run-a-server", "start/web", "start/react", "start/flutter", "start/example-app"]
+      },
+      {
+        "group": "Guides",
+        "pages": [
+          "guides/tokens",
+          "guides/roles",
+          "guides/media",
+          "guides/data",
+          "guides/data-in-sync",
+          "guides/layouts",
+          "guides/chat-and-state",
+          "guides/co-hosts",
+          "guides/moderation",
+          "guides/recording",
+          "guides/streaming",
+          "guides/webhooks",
+          "guides/connection"
+        ]
+      },
+      {
+        "group": "Reference",
+        "pages": [
+          "reference/web",
+          "reference/web-media",
+          "reference/web-features",
+          "reference/web-events",
+          "reference/react",
+          "reference/flutter",
+          "reference/flutter-widgets",
+          "reference/flutter-types",
+          "reference/server-api",
+          "reference/server-settings",
+          "reference/room-policy",
+          "reference/errors",
+          "reference/protocol"
+        ]
+      },
+      {
+        "group": "Self-hosting",
+        "pages": [
+          "hosting/requirements",
+          "hosting/network",
+          "hosting/storage",
+          "hosting/production",
+          "hosting/limits",
+          "hosting/troubleshooting",
+          "hosting/studio"
+        ]
+      }
+    ]
+  },
+  "navbar": { "links": [{ "label": "GitHub", "href": "https://github.com/wanzalabs/allez" }] }
+}

@@ -1,0 +1,105 @@
+---
+title: "Roles and permissions"
+description: "What each person may do, and how to change it."
+---
+
+A role is a ready-made set of permissions, called **capabilities**. The server checks them on every request.
+
+## What each role has
+
+| Capability | Allows | `host` | `cohost` | `audience` | `hidden` |
+|---|---|:-:|:-:|:-:|:-:|
+| `subscribe` | Receive video, audio and data | ✓ | ✓ | ✓ | ✓ |
+| `chat:send` | Send chat messages | ✓ | ✓ | ✓ | |
+| `publish:video` | Send a camera | ✓ | ✓ | | |
+| `publish:audio` | Send a microphone | ✓ | ✓ | | |
+| `publish:screen` | Share a screen | ✓ | ✓ | | |
+| `chat:moderate` | Delete messages | ✓ | | | |
+| `invite` | Invite co-hosts and answer requests | ✓ | | | |
+| `moderate` | Mute, remove, change roles | ✓ | | | |
+| `room:record` | Hear when recordings start and stop | ✓ | | | |
+| `room:end` | End the room | ✓ | | | |
+
+These can be given to anyone but `hidden`, and no role has them by default:
+
+| Capability | Allows |
+|---|---|
+| `publish:data:<topic>` | Send on one [data topic](/guides/data) |
+| `state:write:<key>` | Change one key of the [shared state](/guides/chat-and-state). Hosts can change every key without it |
+| `self:update` | [Change their own name](/guides/tokens#change-a-name-during-a-live) and `meta` |
+
+## Give fewer, or more
+
+Put `caps` in the token to say exactly what this person may do. It **replaces** the role's list, so name everything they need.
+
+A viewer who may watch, but not chat:
+
+```json
+{ "sub": "user-7", "room": "lesson-42", "role": "audience", "caps": ["subscribe"] }
+```
+
+A viewer who also sends their heart rate:
+
+```json
+{
+  "sub": "user-8",
+  "room": "lesson-42",
+  "role": "audience",
+  "caps": ["subscribe", "chat:send", "publish:data:hr"]
+}
+```
+
+- `caps` can take away anything the role has.
+- It can add only `publish:data:<topic>`, `state:write:<key>` and `self:update`. The server ignores anything else that the role doesn't have, so an `audience` token with `publish:video` still can't send video.
+
+<Note>
+  The list is kept if the role changes. If the viewer above becomes a co-host, they still have no `publish:video`, because their list doesn't name it. For someone who may become a co-host, add `publish:video`, `publish:audio` and `publish:screen` to the list. They do nothing until the role allows them.
+</Note>
+
+## Read them in your app
+
+<CodeGroup>
+
+```ts Web
+const canSpeak = room.self?.caps.includes("publish:audio") ?? false;
+
+room.on("role.changed", (event) => {
+  if (event.user_id === room.self?.user_id) console.log("now", event.role, event.caps);
+});
+```
+
+```tsx React
+import { useSelf } from "@allez/react";
+
+function SpeakButton({ onSpeak }: { onSpeak: () => void }) {
+  const self = useSelf();
+  if (!self?.caps.includes("publish:audio")) return null;
+  return <button onClick={onSpeak}>Speak</button>;
+}
+```
+
+```dart Flutter
+final canSpeak = room.state.value.capabilities.contains('publish:audio');
+
+room.events.listen((event) {
+  if (event is RoleChanged) print('${event.participant.name}: ${event.participant.role}');
+});
+```
+
+</CodeGroup>
+
+## When something isn't allowed
+
+The request fails with a `ServerError` (web) or `ServerException` (Flutter) whose code is `forbidden`. Nothing else happens: the person stays in the room.
+
+## The hidden role
+
+Use `hidden` for a bot or an observer that only receives. The others, the host included, can't tell it's there:
+
+- It isn't in their list of people, and they get no event when it joins or leaves.
+- It doesn't count towards `max_participants`, so it can also join a full room.
+- Inviting, muting or removing it from an app fails as if nobody had that id.
+
+It can't send anything: `publish:data:…`, `state:write:…` and `self:update` in its token are ignored. For a bot that sends data, use `audience`.
+
+Your backend does see it, in [webhooks](/guides/webhooks) with `"role": "hidden"`, and can remove it. The room stays open while it's in there.

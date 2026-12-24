@@ -1,0 +1,114 @@
+---
+title: "Data matched to the picture"
+description: "Show the value that belongs to the frame on screen, live and over HLS."
+---
+
+Video takes longer to arrive than a small data sample. If you draw the newest score over the video, viewers see the score change before the goal. Allez knows when each frame was captured, so it can give you the value from that moment.
+
+You need a [data topic](/guides/data) first.
+
+## In a room
+
+Ask for the samples that belong to the frame on screen now. You get the newest one of each sender that was taken at or before that frame.
+
+<CodeGroup>
+
+```ts Web
+room.data.subscribe("score", () => undefined);
+
+async function draw(track: RemoteTrack, label: HTMLElement) {
+  const samples = await room.data.atFrame("score", track.trackId);
+  const score = samples.get("server")?.payload as { home: number; away: number } | undefined;
+  if (score) label.textContent = `${score.home} – ${score.away}`;
+}
+```
+
+```tsx React
+import type { RemoteTrack } from "@allez/client";
+import { useDataAtFrame, useRoom, VideoTrack } from "@allez/react";
+import { useEffect } from "react";
+
+function Match({ track }: { track: RemoteTrack }) {
+  const room = useRoom();
+  useEffect(() => room.data.subscribe("score", () => undefined), [room]);
+  const samples = useDataAtFrame("score", track.trackId);
+  const score = samples.get("server")?.payload as { home: number; away: number } | undefined;
+  return (
+    <div>
+      <VideoTrack track={track} />
+      {score && <strong>{`${score.home} – ${score.away}`}</strong>}
+    </div>
+  );
+}
+```
+
+```dart Flutter
+final samples = await room.data.atFrame('score', trackId);
+final score = samples['server']?.payload as Map<String, Object?>?;
+```
+
+</CodeGroup>
+
+- **Subscribe to the topic too.** Without that, no new samples come.
+- **Call it often.** `atFrame` answers for this moment. In React, `useDataAtFrame` checks every 100 ms, and you can pass another time as its third argument.
+- **The last 10 seconds are kept,** up to 300 samples from each sender.
+- **Before the first frame** you get the newest samples.
+
+### How exact is it?
+
+| The sender publishes | Result |
+|---|---|
+| Camera **and microphone** | Exact: the browser reports when the frame was captured |
+| Camera only | An estimate. It runs late by about the time the sender's upload takes |
+
+So publish a microphone along with the camera when the match matters.
+
+If you know a moment on the server's clock, `room.data.at(topic, ms)` gives the samples for it (web).
+
+## Over HLS
+
+People who watch the [HLS stream](/guides/streaming) aren't in the room, and they are some seconds behind. The data can travel inside the stream's playlist, so it stays matched.
+
+**1. Mark the topic** with `"record": true` in the policy. Other topics are never put in the stream.
+
+**2. Ask for data** when you start the output:
+
+```bash
+curl -X POST "http://localhost:7880/v0/rooms/dev/egress" \
+  -H "content-type: application/json" \
+  -d '{"type":"hls","include_data":true}'
+```
+
+<Warning>
+  Anyone who has the HLS link can read these samples, with the user ids of who sent them. Leave `include_data` out if the data is private.
+</Warning>
+
+**3. Read it** next to any HLS player that can tell you the date of the moment on screen:
+
+```ts
+import { HlsData } from "@allez/client";
+
+const data = new HlsData("https://live.example.com/hls/EGRESS_ID/index.m3u8");
+const stop = data.start();
+
+// `playingDate` comes from your player.
+function draw(playingDate: Date | null, label: HTMLElement) {
+  const score = data.at("score", playingDate).get("server")?.payload;
+  label.textContent = score ? JSON.stringify(score) : "";
+}
+```
+
+Where the date comes from:
+
+| Player | Date |
+|---|---|
+| Safari's own | `video.getStartDate()` plus `video.currentTime` |
+| hls.js | `hls.playingDate` |
+
+`HlsData` needs no room and no token. It reads the playlist every 2 seconds, keeps 2 minutes of samples, and stops when the stream ends. If your code already loads the playlist, pass its text to `data.read(text)` instead of calling `start`.
+
+Good to know:
+
+- Each 2-second part of the stream carries at most 32 KB of samples. Above that, the server thins them out.
+- The Flutter SDK can't read data from HLS yet. In a room, it can.
+- RTMP can't carry data. Platforms such as YouTube drop it.

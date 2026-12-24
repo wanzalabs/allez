@@ -1,0 +1,379 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wanzalabs/allez/schema/v0/room.schema.json",
+  "title": "Allez v0 room policy, info and snapshot",
+  "definitions": {
+    "KeyName": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,32}$"
+    },
+    "StateKeyDecl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "write"
+      ],
+      "properties": {
+        "schema": {
+          "description": "JSON Schema (or app:// reference) the value must satisfy.",
+          "$ref": "common.schema.json#/definitions/AnyJson"
+        },
+        "write": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/Role"
+          },
+          "minItems": 1
+        },
+        "cas": {
+          "description": "Require if_rev on writes. Default true.",
+          "type": "boolean"
+        },
+        "max_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        }
+      }
+    },
+    "DataDelivery": {
+      "type": "string",
+      "enum": [
+        "latest",
+        "every",
+        "event"
+      ]
+    },
+    "DataFanout": {
+      "type": "string",
+      "pattern": "^(all|host|none|role:(host|cohost|audience|hidden))$"
+    },
+    "DataAggregate": {
+      "description": "latest | min:<field> | max:<field> | avg:<field> | topN:<field>:<n>",
+      "type": "string",
+      "pattern": "^(latest|(min|max|avg):[a-z0-9_]{1,32}|topN:[a-z0-9_]{1,32}:[1-9][0-9]?)$"
+    },
+    "DataTopicDecl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "delivery",
+        "rate_in_hz",
+        "fanout"
+      ],
+      "properties": {
+        "schema": {
+          "$ref": "common.schema.json#/definitions/AnyJson"
+        },
+        "delivery": {
+          "$ref": "#/definitions/DataDelivery"
+        },
+        "rate_in_hz": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 60
+        },
+        "rate_out_hz": {
+          "description": "Batch rate to subscribers; 0 = immediate (event).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "fanout": {
+          "$ref": "#/definitions/DataFanout"
+        },
+        "aggregate": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataAggregate"
+          },
+          "maxItems": 8
+        },
+        "record": {
+          "type": "boolean"
+        },
+        "max_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        }
+      }
+    },
+    "CohostMode": {
+      "type": "string",
+      "enum": [
+        "closed",
+        "invite_only",
+        "request_approve",
+        "open"
+      ]
+    },
+    "RecordingWho": {
+      "type": "string",
+      "enum": [
+        "everyone",
+        "hosts"
+      ]
+    },
+    "RecordingPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "auto": {
+          "description": "Record the room as one video, from the first camera or microphone.",
+          "type": "boolean"
+        },
+        "who": {
+          "description": "Who is in it: everyone publishing (the default), or the hosts only, without co-hosts.",
+          "$ref": "#/definitions/RecordingWho"
+        },
+        "layout": {
+          "description": "grid, spotlight, screen, or scene (the default: follow the room's scene).",
+          "type": "string",
+          "maxLength": 64
+        },
+        "orientation": {
+          "description": "Absent: the first camera's.",
+          "$ref": "common.schema.json#/definitions/Orientation"
+        },
+        "include_data": {
+          "type": "boolean"
+        }
+      }
+    },
+    "RoomPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_participants": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "max_cohosts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "cohost_mode": {
+          "$ref": "#/definitions/CohostMode"
+        },
+        "auto_accept_cohost": {
+          "type": "boolean"
+        },
+        "invite_timeout_ms": {
+          "type": "integer",
+          "minimum": 5000,
+          "maximum": 600000
+        },
+        "presence_full_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "chat_history": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "chat_store": {
+          "type": "boolean"
+        },
+        "single_session": {
+          "type": "boolean"
+        },
+        "empty_timeout_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "auto_create": {
+          "type": "boolean"
+        },
+        "state_schema": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/definitions/KeyName"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/StateKeyDecl"
+          }
+        },
+        "data_tracks": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/definitions/KeyName"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/DataTopicDecl"
+          }
+        },
+        "recording": {
+          "$ref": "#/definitions/RecordingPolicy"
+        }
+      }
+    },
+    "RoomStatus": {
+      "type": "string",
+      "enum": [
+        "idle",
+        "live",
+        "ended"
+      ]
+    },
+    "RoomInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "policy"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "status": {
+          "$ref": "#/definitions/RoomStatus"
+        },
+        "policy": {
+          "$ref": "#/definitions/RoomPolicy"
+        },
+        "started_at": {
+          "$ref": "common.schema.json#/definitions/UnixMs"
+        }
+      }
+    },
+    "SelfInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "idx",
+        "role",
+        "caps"
+      ],
+      "properties": {
+        "user_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "idx": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "role": {
+          "$ref": "common.schema.json#/definitions/Role"
+        },
+        "caps": {
+          "$ref": "common.schema.json#/definitions/Capabilities"
+        }
+      }
+    },
+    "Snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev",
+        "participants",
+        "state",
+        "tracks",
+        "invites",
+        "chat_tail"
+      ],
+      "properties": {
+        "rev": {
+          "$ref": "common.schema.json#/definitions/Rev"
+        },
+        "participants": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/Participant"
+          }
+        },
+        "partial_presence": {
+          "description": "True when the room is above presence_full_limit and only hosts/co-hosts are listed.",
+          "type": "boolean"
+        },
+        "counts": {
+          "$ref": "#/definitions/RoomCounts"
+        },
+        "state": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/definitions/KeyName"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/definitions/StateEntry"
+          }
+        },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/Track"
+          }
+        },
+        "invites": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/Invite"
+          }
+        },
+        "chat_tail": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/ChatMessage"
+          },
+          "maxItems": 500
+        },
+        "data": {
+          "description": "Per topic: base64 CBOR batch frame with the latest/event samples.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/definitions/KeyName"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "RoomCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "viewers",
+        "cohosts"
+      ],
+      "properties": {
+        "viewers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cohosts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "RoomSpeakersEvent": {
+      "description": "Who is talking: the dominant speaker (who has the floor) and everyone speaking now. Sent when either changes; momentary, not in the room history.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speaking"
+      ],
+      "properties": {
+        "dominant": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "speaking": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/Id"
+          },
+          "maxItems": 64
+        }
+      }
+    }
+  }
+}

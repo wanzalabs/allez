@@ -1,0 +1,20 @@
+/* Black and white: Mintlify colors its note, tip and warning boxes. */
+.callout[data-callout-type] {
+  border-color: rgb(0 0 0 / 0.15);
+  background: rgb(0 0 0 / 0.03);
+}
+
+.callout[data-callout-type] svg,
+.callout[data-callout-type] [data-component-part="callout-content"] {
+  color: inherit;
+}
+
+.dark .callout[data-callout-type] {
+  border-color: rgb(255 255 255 / 0.2);
+  background: rgb(255 255 255 / 0.05);
+}
+
+/* Mintlify leaves 1px between sidebar items, so the open and hovered ones touch. */
+#sidebar-group > li + li {
+  margin-top: 4px;
+}

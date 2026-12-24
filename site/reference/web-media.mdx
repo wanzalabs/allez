@@ -1,0 +1,115 @@
+---
+title: "Web: tracks and devices"
+description: "Capturing, LocalTrack, RemoteTrack and connection health."
+---
+
+## Capture
+
+| Function | Returns | |
+|---|---|---|
+| `captureCamera(options?)` | `Promise<MediaStreamTrack>` | A camera at 720p |
+| `captureMicrophone({ deviceId? }?)` | `Promise<MediaStreamTrack>` | A microphone, with echo and noise removal |
+| `captureScreen({ audio? }?)` | `Promise<{ video, audio? }>` | A screen, window or tab. The browser asks which |
+| `listDevices()` | `Promise<DeviceList>` | `microphones`, `cameras` and `speakers`. Names need a granted permission |
+| `canChooseSpeaker()` | `boolean` | Whether this browser can switch speakers |
+| `setSpeaker(element, deviceId)` | `Promise<boolean>` | Plays an element on that speaker. `false` where the browser can't |
+
+**Options of `captureCamera`:**
+
+| Option | Default | |
+|---|---|---|
+| `deviceId` | The browser's choice | From `listDevices()` |
+| `facingMode` | The browser's choice | `user` (front) or `environment` (back) |
+| `orientation` | `landscape` | `landscape` (1280×720) or `portrait` (720×1280) |
+| `frameRate` | `30` | Frames per second |
+
+## LocalTrack
+
+What `room.publish` gives you. It is the same object for as long as you send it, also after a reconnect.
+
+| Member | Type | |
+|---|---|---|
+| `trackId` | `string` | Its id. A reconnect can change it |
+| `source` | `string` | `camera`, `microphone`, `screen` or `custom` |
+| `kind` | `"audio"` or `"video"` | |
+| `mediaTrack` | `MediaStreamTrack` | What is being sent |
+| `simulcast` | `boolean` | Whether three sizes are sent |
+| `muted` | `boolean` | |
+| `published` | `boolean` | |
+| `mute()` | `Promise<void>` | Stops sending. The track stays |
+| `unmute()` | `Promise<void>` | Sends again. Fails while a moderator holds the mute |
+| `replace(track)` | `Promise<void>` | Sends another camera or microphone instead |
+| `setOrientation(orientation)` | `Promise<void>` | Tells viewers the video turned |
+| `stats()` | `Promise<SendStats?>` | What is being sent now |
+| `stop()` | `Promise<void>` | Stops publishing. The capture goes on until you call `mediaTrack.stop()` |
+
+| Event | You get |
+|---|---|
+| `muted` | `boolean`, also when a moderator did it |
+| `media` | The new `MediaStreamTrack`, after `replace` |
+| `published` | The new track id, after a reconnect |
+| `stopped` | Nothing |
+
+## RemoteTrack
+
+What you receive. It is the same object for as long as you receive it, also after you reconnect.
+
+| Member | Type | |
+|---|---|---|
+| `trackId` | `string` | |
+| `owner` | `string` | The user id of who sends it |
+| `source`, `kind` | | As above |
+| `info` | `Track` | All that the server says about it |
+| `paused` | `boolean` | Whether the sender muted it |
+| `orientation` | `"portrait"`, `"landscape"` or undefined | |
+| `layer` | `"r0"`, `"r1"`, `"r2"`, `null` or undefined | The size you get now. `null` is none, for example while hidden |
+| `mediaTrack`, `stream` | | For your own player. Undefined until it arrives |
+| `ended` | `boolean` | |
+| `attach(element)` | `() => void` | Plays it in a `<video>` or `<audio>`, and picks the quality from the element's size. Call what it returns to detach |
+| `setMaxLayer(layer)` | `Promise<void>` | At most `r0` (a quarter), `r1` (half) or `r2` (full). `undefined` removes the limit |
+| `setPriority(priority)` | `Promise<void>` | `high`, `normal` (the default) or `low`, for slow connections |
+| `setVisible(visible, size?)` | `Promise<void>` | For your own player. `attach` does it for you |
+| `unsubscribe()` | `Promise<void>` | Stops receiving it |
+
+| Event | You get |
+|---|---|
+| `media` | A new `MediaStreamTrack` to play. `attach` follows it by itself |
+| `layer` | The size you get now |
+| `updated` | `Track`: it was muted, or turned |
+| `ended` | Nothing. You no longer receive it |
+
+## Connection health
+
+`gradeHealth(video, audio?)` takes the results of `stats()` and returns:
+
+| Field | |
+|---|---|
+| `grade` | `excellent`, `good` or `poor` |
+| `issues` | Why it isn't excellent, in English, the most important first |
+
+**`SendStats`** covers the time since you last called `stats()`, so call it every second or two:
+
+| Field | |
+|---|---|
+| `at` | When it was measured, in ms |
+| `bitrateKbps` | All sizes together. `0` the first time |
+| `fps`, `width`, `height` | Of the largest size being sent |
+| `layers` | How many sizes are being sent |
+| `limitedBy` | Why the browser lowers the quality: `none`, `bandwidth`, `cpu` or `other` |
+| `packetLossPct` | Packets lost, 0 to 100 |
+| `rttMs` | Round trip to the server |
+
+## Layouts
+
+| Name | |
+|---|---|
+| `parseScene(value)` | Reads the `scene` key. Anything invalid becomes a grid |
+| `arrangeScene(scene, videos, landscape)` | Where each video goes: a list of `{ id, box }`, with `box` as `[x, y, width, height]` from 0 to 1 |
+| `SCENE_KEY` | `"scene"` |
+| `DEFAULT_SCENE` | `{ layout: "grid" }` |
+
+A `StageVideo` is `{ id, owner, screen, host }`. See [Layouts](/guides/layouts).
+
+## Lower-level exports
+
+These are what the SDK is built from. Most apps never need them: `SignalClient`, `ServerClock`, `Emitter`, `backoff`, `tokenExpiry`, `FINAL_CLOSE_CODES`, `CAMERA_LAYERS`, `layerSizes`, `orientationOf`, `summarizeSendStats`, `encodeCbor`, `decodeCbor`, `SERVER_COMMAND_TYPES`, `SERVER_EVENT_TYPES` and `SDK_VERSION`.

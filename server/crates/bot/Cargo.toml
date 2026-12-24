@@ -1,0 +1,41 @@
+[package]
+name = "allez-bot"
+description = "Headless bot viewers for Allez"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version = "1.89"
+
+[[bin]]
+name = "allez-bot"
+path = "src/main.rs"
+
+[[bin]]
+name = "allez-netsim"
+path = "src/netsim.rs"
+
+[[bin]]
+name = "allez-databot"
+path = "src/databot.rs"
+
+[[bin]]
+name = "allez-load"
+path = "src/load.rs"
+
+[dependencies]
+allez-auth.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+futures-util.workspace = true
+webrtc = "0.21"
+rtc = { version = "0.21", default-features = false }
+async-trait = "0.1"
+clap = { version = "4", features = ["derive"] }
+tokio-tungstenite = "0.29"
+base64 = "0.22"
+ciborium = "0.2"
+
+[lints]
+workspace = true

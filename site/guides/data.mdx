@@ -1,0 +1,197 @@
+---
+title: "Custom data"
+description: "Send heart rates, scores and other fast updates through a room."
+---
+
+A **data topic** carries many small updates, called samples, from people or from your backend. You say in advance what a topic holds, how fast it may go and who may see it. The server enforces that.
+
+For something everyone must agree on, such as the current slide, use [shared state](/guides/chat-and-state) instead.
+
+## 1. Declare the topic
+
+Topics are part of the room policy. This one is for heart rates:
+
+```json policy.json
+{
+  "data_tracks": {
+    "hr": {
+      "schema": {
+        "type": "object",
+        "properties": { "bpm": { "type": "integer", "minimum": 20, "maximum": 250 } },
+        "required": ["bpm"]
+      },
+      "delivery": "latest",
+      "rate_in_hz": 2,
+      "rate_out_hz": 1,
+      "fanout": "all",
+      "aggregate": ["avg:bpm", "topN:bpm:3"],
+      "record": true
+    }
+  }
+}
+```
+
+Give the file to the server to use it for every room:
+
+```bash
+ALLEZ_POLICY=policy.json ./target/release/allez dev
+```
+
+Or give a policy to one room, when your backend creates it with [`POST /v0/rooms`](/guides/webhooks#call-the-server-from-your-backend).
+
+| Field | Default | Meaning |
+|---|---|---|
+| `schema` | Required | What a sample looks like. `{}` accepts anything |
+| `delivery` | Required | How samples reach people. See below |
+| `rate_in_hz` | Required | How many samples a second each sender may send, 0.01 to 60. More are dropped without an error |
+| `rate_out_hz` | `0` | How many batches a second go out, up to 60. `0` sends at once |
+| `fanout` | Required | Who receives it: `all`, `host`, `role:cohost` (that role and hosts), or `none` |
+| `aggregate` | None | Summaries that the server works out |
+| `record` | `false` | Whether samples go into recordings and HLS that ask for data |
+| `max_bytes` | `512` | The largest sample, up to 4096 |
+
+A topic's name has up to 32 lowercase letters, digits and underscores.
+
+### Pick a delivery
+
+| | Use it for | What people get |
+|---|---|---|
+| `latest` | Heart rate, position, a counter | The newest sample of each sender. Older ones are skipped. People who join late get the current values |
+| `every` | Moves in a game, a drawing | Every sample, in order |
+| `event` | A goal, a gift | Every sample, at once. People who join late get the last 20 |
+
+## 2. Allow someone to send
+
+No role may send data by default. Name the topic in the token's `caps`, with everything else the person needs:
+
+```json
+{
+  "sub": "ann",
+  "room": "class-7",
+  "role": "audience",
+  "caps": ["subscribe", "chat:send", "publish:data:hr"]
+}
+```
+
+## 3. Send
+
+<CodeGroup>
+
+```ts Web
+const hr = await room.data.publish("hr");
+await hr.send({ bpm: 128 });
+// Later:
+await hr.close();
+```
+
+```dart Flutter
+final hr = await room.data.publish('hr');
+await hr.send({'bpm': 128});
+// Later:
+await hr.close();
+```
+
+</CodeGroup>
+
+A sample can be a number, a string, a list, a map, or bytes. If the topic has a schema with fields, it must be a map.
+
+`latest` topics go over a WebRTC data channel when there is one, so a lost sample isn't sent again: the next one replaces it. The SDK uses the WebSocket when there is no channel, and for the other two deliveries.
+
+<Note>
+  Over a data channel, a sample that breaks the schema or is too big is dropped without an error. Test your samples against the topic while you build.
+</Note>
+
+## 4. Receive
+
+<CodeGroup>
+
+```ts Web
+const stop = room.data.subscribe("hr", (sample) => {
+  console.log(sample.from, sample.payload, new Date(sample.ts));
+});
+
+// The current value of everyone:
+for (const [user, sample] of room.data.latest("hr")) console.log(user, sample.payload);
+```
+
+```tsx React
+import { useDataLatest, useRoom } from "@allez/react";
+import { useEffect } from "react";
+
+function HeartRates() {
+  const room = useRoom();
+  // Subscribing keeps the values below current.
+  useEffect(() => room.data.subscribe("hr", () => undefined), [room]);
+  const latest = useDataLatest("hr");
+  return (
+    <ul>
+      {[...latest].map(([user, sample]) => (
+        <li key={user}>
+          {user}: {(sample.payload as { bpm: number }).bpm}
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+```dart Flutter
+final subscription = room.data.samples('hr').listen((sample) {
+  print('${sample.from}: ${sample.payload}');
+});
+
+// The current value of everyone:
+final ValueListenable<Map<String, DataSample>> latest = room.data.latest('hr');
+```
+
+</CodeGroup>
+
+`sample.ts` is when the sample was taken, on the server's clock, which all devices share. `room.clock` gives the server's time now.
+
+Subscribe while you need the values. `latest` on its own doesn't ask the server for more.
+
+## Summaries
+
+For `latest` topics the server can work out values over everyone's newest sample:
+
+| Aggregate | Gives |
+|---|---|
+| `min:bpm`, `max:bpm`, `avg:bpm` | A number |
+| `topN:bpm:3` | The 3 highest, best first |
+
+<CodeGroup>
+
+```ts Web
+const values = room.data.aggregates("hr");
+const average = values["avg:bpm"] as number | undefined;
+const top = values["topN:bpm:3"] as RankedValue[] | undefined;
+```
+
+```dart Flutter
+final values = room.data.aggregates('hr').value;
+final average = values['avg:bpm'] as num?;
+final top = values['topN:bpm:3'] as List<RankedValue>?;
+```
+
+</CodeGroup>
+
+With `"fanout": "none"` people get only the summaries, not each other's samples. That is a good way to show a class average without showing who has which heart rate.
+
+## Send from your backend
+
+Your backend can send on any topic, without joining:
+
+```bash
+curl -X POST "http://localhost:7880/v0/rooms/dev/data/hr" \
+  -H "content-type: application/json" \
+  -d '{"samples":[{"payload":{"bpm":120}}]}'
+```
+
+It answers `{"sent":1}`. People see these samples come from `server`. The room must be live.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Data matched to the picture" href="/guides/data-in-sync">Draw a value over the exact frame it belongs to.</Card>
+  <Card title="Recording" href="/guides/recording">Keep the samples with the video.</Card>
+</CardGroup>

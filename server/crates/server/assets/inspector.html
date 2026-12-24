@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allez inspector</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #1d2330; --muted: #6b7385; --line: #e3e6ec;
+    --ok: #1f9d55; --warn: #c27c0e; --bad: #d03b3b; --accent: #2f6fde;
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14171d; --panel: #1c2029; --ink: #e6e9ef; --muted: #8d95a8; --line: #2b313d; --accent: #6c9cff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 1; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  header .rooms { display: flex; gap: 6px; flex-wrap: wrap; }
+  header .rooms button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 14px; padding: 3px 12px; cursor: pointer; font: inherit; }
+  header .rooms button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  header .spacer { flex: 1; }
+  header .status { color: var(--muted); font-variant-numeric: tabular-nums; }
+  header .status.err { color: var(--bad); }
+  header label { color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  main { padding: 16px 20px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+  section.wide { grid-column: 1 / -1; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; display: flex; gap: 10px; align-items: center; }
+  h2 .tools { margin-left: auto; display: flex; gap: 10px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: left; color: var(--muted); font-weight: 500; padding: 4px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; }
+  .muted { color: var(--muted); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--muted); }
+  .dot.on { background: var(--ok); }
+  .dot.talk { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 30%, transparent); }
+  .chip { display: inline-block; border: 1px solid var(--line); border-radius: 10px; padding: 0 7px; margin: 1px 4px 1px 0; white-space: nowrap; }
+  .bad { color: var(--bad); font-weight: 600; }
+  .warn { color: var(--warn); }
+  .kind { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; white-space: nowrap; }
+  .k-participant { color: var(--accent); } .k-track { color: #8a4fd8; } .k-subscription { color: var(--warn); }
+  .k-freeze { color: var(--bad); font-weight: 600; } .k-speakers { color: var(--ok); } .k-role, .k-media, .k-invite { color: #c24f8a; }
+  .detail { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); word-break: break-all; }
+  .timeline { max-height: 60vh; overflow: auto; }
+  input[type=search] { font: inherit; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+  .empty { color: var(--muted); padding: 40px; text-align: center; grid-column: 1 / -1; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Allez inspector</h1>
+  <div class="rooms" id="rooms"></div>
+  <div class="spacer"></div>
+  <label><input type="checkbox" id="pause"> pause</label>
+  <span class="status" id="status">connecting…</span>
+</header>
+<main id="main"><div class="empty">No live rooms yet. Join one and it appears here.</div></main>
+<script>
+"use strict";
+const BASE = "/v0/inspect";
+const POLL_MS = 2000;
+let room = location.hash.slice(1) || null;
+let token = sessionStorage.getItem("allez-inspect-token");
+let hideNoise = true;
+let filter = "";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const kbps = (bps) => bps == null ? "–" : bps >= 1e6 ? (bps / 1e6).toFixed(2) + " Mbps" : Math.round(bps / 1e3) + " kbps";
+const clock = (ms) => { const d = new Date(ms); return d.toLocaleTimeString([], { hour12: false }) + "." + String(d.getMilliseconds()).padStart(3, "0"); };
+const ago = (ms) => { const s = Math.round((Date.now() - ms) / 1000); return s < 2 ? "now" : s + " s ago"; };
+const layer = (l) => l == null ? "off" : typeof l === "number" ? "L" + l : l;
+
+async function get(path) {
+  const headers = token ? { Authorization: "Bearer " + token } : {};
+  const res = await fetch(BASE + path, { headers, cache: "no-store" });
+  if (res.status === 401) {
+    token = prompt("Inspector secret (ALLEZ_INSPECT_SECRET):") || null;
+    if (token) sessionStorage.setItem("allez-inspect-token", token);
+    throw new Error("unauthorized");
+  }
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+function renderRooms(rooms) {
+  if (!room && rooms.length) room = rooms[0].room;
+  $("rooms").innerHTML = rooms.map((r) =>
+    `<button class="${r.room === room ? "on" : ""}" data-room="${esc(r.room)}">${esc(r.room)} · ${r.participants} ${r.participants === 1 ? "person" : "people"} · ${r.tracks} ${r.tracks === 1 ? "track" : "tracks"}</button>`).join("");
+}
+
+function trackTotals(report, dir) {
+  const tracks = (report?.tracks || []).filter((t) => t.direction === dir);
+  const bps = tracks.reduce((a, t) => a + (t.bitrate_bps || 0), 0);
+  const video = tracks.filter((t) => t.width).sort((a, b) => b.width - a.width)[0];
+  return { bps: tracks.length ? bps : null, video, tracks };
+}
+
+function people(d) {
+  const talking = new Set(d.speakers?.speaking || []);
+  const rows = d.participants.map((p) => {
+    const r = p.stats?.report;
+    const up = trackTotals(r, "out"), down = trackTotals(r, "in");
+    const rtt = r?.transports?.length ? Math.max(...r.transports.map((t) => t.rtt_ms)) : null;
+    const relayed = r?.transports?.some((t) => t.relayed);
+    const freezes = down.tracks.reduce((a, t) => a + (t.freeze_count || 0), 0);
+    const loss = down.tracks.reduce((a, t) => Math.max(a, t.packet_loss || 0), 0);
+    const v = down.video || up.video;
+    const dot = talking.has(p.user_id) ? "talk" : p.connected ? "on" : "";
+    const floor = d.speakers?.dominant === p.user_id ? ' <span class="chip">floor</span>' : "";
+    return `<tr>
+      <td><span class="dot ${dot}"></span>${esc(p.name)} <span class="muted">${esc(p.user_id)}</span>${floor}${p.connected ? "" : ' <span class="warn">reconnecting</span>'}</td>
+      <td>${esc(p.role)}</td>
+      <td class="num">${r?.level != null ? "L" + r.level : "–"}</td>
+      <td class="num">${rtt == null ? "–" : Math.round(rtt) + " ms"}${relayed ? ' <span class="chip">TURN</span>' : ""}</td>
+      <td class="num">${kbps(up.bps)}</td>
+      <td class="num">${kbps(down.bps)}</td>
+      <td class="num">${v ? `${v.width}×${v.height ?? "?"} @ ${Math.round(v.fps ?? 0)}` : "–"}</td>
+      <td class="num ${loss > 0.05 ? "bad" : loss > 0.01 ? "warn" : ""}">${r ? (loss * 100).toFixed(1) + "%" : "–"}</td>
+      <td class="num ${freezes ? "bad" : ""}">${r ? freezes : "–"}</td>
+      <td class="num muted">${p.stats ? ago(p.stats.at) : "no stats"}</td>
+    </tr>`;
+  }).join("");
+  return `<section class="wide"><h2>People</h2><table>
+    <tr><th>Who</th><th>Role</th><th class="num">Level</th><th class="num">RTT</th><th class="num">Up</th><th class="num">Down</th><th class="num">Video</th><th class="num">Loss</th><th class="num">Freezes</th><th class="num">Stats</th></tr>
+    ${rows}</table></section>`;
+}
+
+function tracks(d) {
+  const names = Object.fromEntries(d.participants.map((p) => [p.user_id, p.name]));
+  const rows = d.tracks.map((t) => `<tr>
+      <td>${esc(names[t.owner] ?? t.owner)}</td>
+      <td>${esc(t.source)} <span class="muted">${esc(t.kind)}</span>${t.paused ? ' <span class="warn">paused</span>' : ""}</td>
+      <td>${(t.wanted || []).map((w) => `<span class="chip">${esc(names[w.user] ?? w.user)} ${layer(w.layer)}</span>`).join("") || '<span class="muted">–</span>'}</td>
+      <td class="muted kind">${esc(t.track_id.slice(0, 8))}</td></tr>`).join("");
+  return `<section><h2>Tracks</h2><table><tr><th>Owner</th><th>Source</th><th>Viewers want</th><th>Id</th></tr>${rows || '<tr><td colspan="4" class="muted">none</td></tr>'}</table></section>`;
+}
+
+function room_(d) {
+  const s = d.speakers || {};
+  return `<section><h2>Room</h2><table>
+    <tr><td class="muted">Room</td><td>${esc(d.room)}</td></tr>
+    <tr><td class="muted">Revision</td><td>${d.rev}</td></tr>
+    <tr><td class="muted">Floor</td><td>${esc(s.dominant ?? "–")}</td></tr>
+    <tr><td class="muted">Speaking</td><td>${(s.speaking || []).map((u) => `<span class="chip">${esc(u)}</span>`).join("") || "–"}</td></tr>
+    <tr><td class="muted">Timeline</td><td>${d.timeline.length} entries${d.timeline_dropped ? `, ${d.timeline_dropped} older dropped` : ""}</td></tr>
+  </table></section>`;
+}
+
+const NOISE = new Set(["chat.message", "state.changed"]);
+function who(e) {
+  return e.user ?? e.detail?.participant?.user_id ?? e.detail?.track?.owner ?? "";
+}
+
+function trackName(d, id) {
+  const t = d.tracks.find((t) => t.track_id === id);
+  if (!t) return id?.slice(0, 8) ?? "?";
+  const owner = d.participants.find((p) => p.user_id === t.owner)?.name ?? t.owner;
+  return `${owner}'s ${t.source}`;
+}
+
+function describe(e, room) {
+  const d = e.detail;
+  if (d == null) return "";
+  if (e.kind === "subscription.layer") return `${trackName(room, d.track_id)} → ${layer(d.layer)} (${d.reason})`;
+  if (e.kind === "participant.joined") return `${d.participant?.name} joined as ${d.participant?.role}`;
+  if (e.kind === "track.published") return `${d.track?.source} ${d.track?.kind}${d.track?.paused ? " (paused)" : ""}`;
+  if (e.kind === "subscription.level") return "level L" + d.level;
+  if (e.kind === "freeze") return `${d.new} new, ${d.total} total`;
+  const { rev, user_id, ...rest } = d;
+  return JSON.stringify(rest);
+}
+
+function timeline(d) {
+  const f = filter.toLowerCase();
+  const rows = d.timeline.slice().reverse()
+    .filter((e) => !(hideNoise && NOISE.has(e.kind)))
+    .filter((e) => !f || (e.kind + " " + who(e) + " " + describe(e, d)).toLowerCase().includes(f))
+    .map((e) => `<tr>
+      <td class="muted kind">${clock(e.ts)}</td>
+      <td class="kind k-${esc(e.kind.split(".")[0])}">${esc(e.kind)}</td>
+      <td>${esc(who(e))}</td>
+      <td class="detail">${esc(describe(e, d))}</td></tr>`).join("");
+  return `<section class="wide"><h2>Timeline <span class="tools">
+      <label><input type="checkbox" id="noise" ${hideNoise ? "checked" : ""}> hide chat &amp; state</label>
+      <input type="search" id="filter" placeholder="filter" value="${esc(filter)}"></span></h2>
+    <div class="timeline"><table><tr><th>Time</th><th>Event</th><th>Who</th><th>Detail</th></tr>${rows || '<tr><td colspan="4" class="muted">nothing yet</td></tr>'}</table></div></section>`;
+}
+
+function render(d) {
+  const focused = document.activeElement?.id === "filter";
+  $("main").innerHTML = d ? people(d) + room_(d) + tracks(d) + timeline(d)
+    : '<div class="empty">No live rooms yet. Join one and it appears here.</div>';
+  if (focused) { const el = $("filter"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+
+let last = null;
+async function tick() {
+  if ($("pause").checked) return;
+  try {
+    const rooms = await get("/rooms") || [];
+    renderRooms(rooms);
+    last = room ? await get("/rooms/" + encodeURIComponent(room)) : null;
+    if (!last && rooms.length && room !== rooms[0].room) { room = rooms[0].room; return tick(); }
+    render(last);
+    $("status").textContent = "updated " + new Date().toLocaleTimeString([], { hour12: false });
+    $("status").className = "status";
+  } catch (e) {
+    $("status").textContent = e.message;
+    $("status").className = "status err";
+  }
+}
+
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-room]");
+  if (b) { room = b.dataset.room; location.hash = room; tick(); }
+});
+document.addEventListener("change", (ev) => {
+  if (ev.target.id === "noise") { hideNoise = ev.target.checked; render(last); }
+});
+document.addEventListener("input", (ev) => {
+  if (ev.target.id === "filter") { filter = ev.target.value; render(last); }
+});
+tick();
+setInterval(tick, POLL_MS);
+</script>
+</body>
+</html>

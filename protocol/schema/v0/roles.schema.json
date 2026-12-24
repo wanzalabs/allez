@@ -1,0 +1,319 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wanzalabs/allez/schema/v0/roles.schema.json",
+  "title": "Allez v0 roles, invitations and moderation messages",
+  "definitions": {
+    "RoleSetRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "role"
+      ],
+      "properties": {
+        "user_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "role": {
+          "$ref": "common.schema.json#/definitions/Role"
+        }
+      }
+    },
+    "RoleChangedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "role",
+        "caps",
+        "by",
+        "rev"
+      ],
+      "properties": {
+        "user_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "role": {
+          "$ref": "common.schema.json#/definitions/Role"
+        },
+        "caps": {
+          "$ref": "common.schema.json#/definitions/Capabilities"
+        },
+        "by": {
+          "description": "user_id, or \"server\".",
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "rev": {
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "InviteCreateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "common.schema.json#/definitions/InviteKind"
+        },
+        "to": {
+          "description": "Required for cohost_invite; ignored for cohost_request.",
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "InviteResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invite"
+      ],
+      "properties": {
+        "invite": {
+          "$ref": "common.schema.json#/definitions/Invite"
+        }
+      }
+    },
+    "InviteRespondRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invite_id",
+        "accept"
+      ],
+      "properties": {
+        "invite_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "accept": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "InviteCancelRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invite_id"
+      ],
+      "properties": {
+        "invite_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        }
+      }
+    },
+    "InviteCreatedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invite"
+      ],
+      "properties": {
+        "invite": {
+          "$ref": "common.schema.json#/definitions/Invite"
+        },
+        "rev": {
+          "description": "Room revision after the change (on broadcasts).",
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "InviteUpdatedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invite_id",
+        "status",
+        "by"
+      ],
+      "properties": {
+        "invite_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "status": {
+          "$ref": "common.schema.json#/definitions/InviteStatus"
+        },
+        "by": {
+          "description": "user_id, or \"server\".",
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "rev": {
+          "description": "Room revision after the change (on broadcasts).",
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "ParticipantKickRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id"
+      ],
+      "properties": {
+        "user_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "ban_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 604800000
+        }
+      }
+    },
+    "MediaKindAV": {
+      "type": "string",
+      "enum": [
+        "audio",
+        "video"
+      ]
+    },
+    "MediaMuteRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "kind"
+      ],
+      "properties": {
+        "user_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "kind": {
+          "$ref": "#/definitions/MediaKindAV"
+        },
+        "allow_unmute": {
+          "description": "Whether the target may resume by itself. Default false.",
+          "type": "boolean"
+        }
+      }
+    },
+    "MediaMuteAllRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "roles"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/MediaKindAV"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "cohost",
+              "audience"
+            ]
+          },
+          "minItems": 1
+        },
+        "allow_unmute": {
+          "type": "boolean"
+        }
+      }
+    },
+    "MediaAskUnmuteRequest": {
+      "description": "Asks someone to turn their media on; lifts a mute that didn't allow it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "user_id": {
+          "description": "Who. Left out: everyone who may send it, has it off, and isn't a host.",
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "kind": {
+          "$ref": "#/definitions/MediaKindAV"
+        }
+      }
+    },
+    "MediaUnmuteAskedEvent": {
+      "description": "Sent to the participant who is asked.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "by"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/MediaKindAV"
+        },
+        "by": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "rev": {
+          "description": "Room revision after the change (on broadcasts).",
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "MediaMutedEvent": {
+      "description": "Sent to the muted participant.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "by",
+        "allow_unmute"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/MediaKindAV"
+        },
+        "by": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "allow_unmute": {
+          "type": "boolean"
+        },
+        "rev": {
+          "description": "Room revision after the change (on broadcasts).",
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "MediaUnmuteAllowedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/MediaKindAV"
+        },
+        "rev": {
+          "description": "Room revision after the change (on broadcasts).",
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    }
+  }
+}

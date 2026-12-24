@@ -1,0 +1,167 @@
+---
+title: "Reconnects and connection quality"
+description: "What happens on a bad network, and how to show it."
+---
+
+## Reconnecting
+
+When the connection drops, the SDK tries to get back in for 30 seconds. You don't have to do anything. The server keeps the person's place for as long, and tells the others that they are reconnecting.
+
+When it works:
+
+- The person keeps their role and their place.
+- The SDK catches up on what they missed: chat, state, who came and went.
+- Their camera and microphone are published again, and what they receive comes back. Data topics too.
+
+Show what is going on:
+
+<CodeGroup>
+
+```ts Web
+room.on("state", (state) => {
+  // "connecting", "connected", "reconnecting", "disconnected"
+  banner.hidden = state !== "reconnecting";
+});
+
+room.on("disconnected", ({ reason }) => console.log("it's over:", reason));
+```
+
+```tsx React
+import { useConnectionState } from "@allez/react";
+
+function Banner() {
+  return useConnectionState() === "reconnecting" ? <p>Reconnecting…</p> : null;
+}
+```
+
+```dart Flutter
+room.events.listen((event) {
+  if (event is ConnectionStateChanged) print('${event.state} ${event.reason ?? ''}');
+});
+```
+
+</CodeGroup>
+
+Others who are reconnecting have `reconnecting` set to true in the list of participants.
+
+### When it is over
+
+On the web, `disconnected` comes once, with a reason:
+
+| Reason | Meaning |
+|---|---|
+| `left` | You called `leave()` |
+| `kicked` | A host or your backend removed them |
+| `ended` | The room ended |
+| `replaced` | The same person joined again from this device |
+| `expired` | The token ran out and there was no new one |
+| `refused` | The server didn't let them back in |
+| `lost` | No connection for 30 seconds |
+
+After this, the `Room` doesn't try again. To join once more, make a new one.
+
+The **first** join isn't tried again. If `connect()` fails, it throws, and your app decides what to do.
+
+<Note>
+  Give the SDK a function that fetches a token, not a fixed string. Otherwise a person whose token ran out can't come back. See [Tokens](/guides/tokens).
+</Note>
+
+## Quality for each viewer
+
+The server measures how much each viewer can receive, and lowers the quality step by step instead of letting the video freeze. Sound is the last to go.
+
+| Level | What they get |
+|---|---|
+| 0 | The most important video at full size, others up to the middle size |
+| 1 | The most important video at the middle size, others small |
+| 2 | Only the most important video, small |
+| 3 and 4 | Sound only |
+| 5 | Data only |
+
+The most important video is the one with the highest priority that your app set. If they are equal, it is the one that is largest on screen. The level goes up again by itself when the network gets better.
+
+<CodeGroup>
+
+```ts Web
+room.on("subscription.level", ({ level }) => {
+  if (level >= 4) console.log("Your connection is slow. Video is off for now.");
+});
+```
+
+```dart Flutter
+room.quality.level.addListener(() => print(room.quality.level.value));
+```
+
+</CodeGroup>
+
+People who pay for their data can choose a level themselves:
+
+<CodeGroup>
+
+```ts Web
+await room.setDataSaver(2);
+await room.setDataSaver(0); // off
+```
+
+```dart Flutter
+await room.quality.setDataSaver(LiveLevel.l2);
+await room.quality.setDataSaver(LiveLevel.l0); // off
+```
+
+</CodeGroup>
+
+The web SDK doesn't keep this after a reconnect, so set it again on the event `joined`. Flutter does it for you.
+
+## Quality of what you send
+
+A host wants to know if their own connection is good enough. On the web:
+
+<CodeGroup>
+
+```ts Web
+import { gradeHealth } from "@allez/client";
+
+const timer = setInterval(async () => {
+  const { grade, issues } = gradeHealth(await camera.stats(), await microphone.stats());
+  console.log(grade, issues); // "good", ["Some packet loss (3%)"]
+}, 2000);
+```
+
+```tsx React
+import { useLocalTracks, useSendHealth } from "@allez/react";
+
+function Health() {
+  const tracks = useLocalTracks();
+  const sent = useSendHealth(
+    tracks.find((t) => t.source === "camera"),
+    tracks.find((t) => t.source === "microphone"),
+  );
+  return sent ? <p title={sent.health.issues.join("\n")}>{sent.health.grade}</p> : null;
+}
+```
+
+</CodeGroup>
+
+| | Good from | Poor from |
+|---|---|---|
+| Packets lost | 2% | 5% |
+| Round trip | 200 ms | 400 ms |
+| Frame rate | Under 20 | Under 10 |
+
+Below those it is `excellent`. It is also lowered when the browser cuts the quality because of the network or a busy computer.
+
+In Flutter, `room.local.outboundLayers(trackId)` gives the raw numbers of what is sent.
+
+## Phones
+
+On Android, the Flutter SDK keeps the camera and microphone working when the app is in the background, and shows a notification while they are on. Change its text, or turn it off, with `BackgroundOptions`:
+
+```dart
+options: const RoomOptions(
+  background: BackgroundOptions(title: 'You are live', text: 'Tap to return'),
+),
+```
+
+## Find out why
+
+To see one person's connection from the server's side, open the inspector. It is on at `/inspect` in the dev server, and shows packet loss, bitrate and level for each person.

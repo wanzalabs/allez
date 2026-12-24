@@ -1,0 +1,19 @@
+# @allez/client
+
+Allez for the browser: rooms, live video and sound, chat, shared state and data topics.
+
+```ts
+import { Room } from "@allez/client";
+
+const room = new Room({
+  url: "wss://rtc.example.com/v0/ws",
+  // Minted by your backend with your API secret; never in the browser.
+  token: () => fetch("/api/live-token").then((r) => r.text()),
+});
+room.on("participants", (people) => console.log([...people.keys()]));
+room.on("track", (track) => track.kind === "video" && track.attach(document.querySelector("video")!));
+await room.connect();
+await room.chat.send("hi");
+```
+
+License: [Apache 2.0](LICENSE).

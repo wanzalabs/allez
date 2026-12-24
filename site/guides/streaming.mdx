@@ -1,0 +1,71 @@
+---
+title: "Streaming out"
+description: "Send a room to HLS players, YouTube, Twitch or Facebook."
+---
+
+A room is best for people who take part. For a large audience that only watches, send the room out as a stream. It is some seconds behind, often 5 to 12, and those viewers need no token and no SDK.
+
+| | Goes to | Who plays it |
+|---|---|---|
+| **HLS** | A link on your own server | Any HLS player |
+| **RTMP** | A platform such as YouTube, Twitch or Facebook | The platform |
+
+The server needs [ffmpeg](https://ffmpeg.org) and `ALLEZ_EGRESS_DIR`, as for [recording](/guides/recording). The dev server sets that folder itself. Your backend starts a stream, and the room must be live.
+
+## HLS
+
+```bash
+curl -X POST "http://localhost:7880/v0/rooms/dev/egress" \
+  -H "content-type: application/json" \
+  -d '{"type":"hls"}'
+```
+
+The answer has a `playback_url`, such as `/hls/eg_0f3a/index.m3u8`. Put your server's address in front of it. It works as soon as the first seconds are written.
+
+- **What it shows:** the first host's camera and microphone, at 720p. Not the co-hosts, a shared screen or the scene.
+- **Who can watch:** anyone with the link. The id in it can't be guessed, but it can be passed on.
+- **When it ends:** when you stop it or the room ends. Only the last seconds are kept, so it isn't a recording.
+
+<Note>
+  For many viewers, put a CDN in front of `/hls/`. Let it keep the `.ts` files, but not the `.m3u8`, which changes every 2 seconds.
+</Note>
+
+Add `"include_data": true` to send data topics along with the picture. See [Data matched to the picture](/guides/data-in-sync#over-hls).
+
+## RTMP
+
+Take the server address and the stream key from the platform, and join them with a `/`:
+
+```bash
+curl -X POST "http://localhost:7880/v0/rooms/dev/egress" \
+  -H "content-type: application/json" \
+  -d '{"type":"rtmp","layout":"scene","rtmp_url":"rtmp://a.rtmp.youtube.com/live2/YOUR_STREAM_KEY"}'
+```
+
+| Field | Meaning |
+|---|---|
+| `rtmp_url` | Starts with `rtmp://` or `rtmps://`, and ends with the stream key |
+| `layout` | `grid`, `spotlight`, `screen` or `scene` |
+| `orientation` | `landscape` or `portrait` |
+
+With a `layout` or an `orientation`, the stream shows everyone, arranged like a [composite recording](/guides/recording). **Without either, it shows only the first host's camera.**
+
+To send to more places, start one output for each.
+
+The stream key is a secret: anyone who has it can stream to your channel. Start the output from your backend. The server keeps the key in memory, and doesn't write it to its log or give it back.
+
+## Follow it and stop it
+
+```bash
+curl "http://localhost:7880/v0/rooms/dev/egress"
+curl -X DELETE "http://localhost:7880/v0/rooms/dev/egress/$EGRESS_ID"
+```
+
+| Status | Meaning |
+|---|---|
+| `starting` | Waiting for a camera, or getting ready |
+| `active` | On air |
+| `complete` | Stopped |
+| `failed` | It gave up. `error` says why |
+
+If the platform closes the connection, the server tries again. After 5 tries it gives up. A wrong stream key usually ends this way too. The `egress.failed` [webhook](/guides/webhooks) tells your backend.

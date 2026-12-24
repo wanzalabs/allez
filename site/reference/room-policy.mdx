@@ -1,0 +1,94 @@
+---
+title: "Room policy"
+description: "The rules of a room, and their defaults."
+---
+
+Set a policy in one of two places:
+
+- **For every room:** a JSON file, with its path in `ALLEZ_POLICY`.
+- **For one room:** `policy` in [`POST /v0/rooms`](/reference/server-api#create-a-room). What you leave out comes from the file.
+
+A room keeps the policy it started with. Apps can read it as `room.room?.policy` on the web.
+
+```json policy.json
+{
+  "max_participants": 500,
+  "max_cohosts": 4,
+  "cohost_mode": "request_approve",
+  "empty_timeout_ms": 120000,
+  "data_tracks": {
+    "score": {
+      "schema": {},
+      "delivery": "latest",
+      "rate_in_hz": 1,
+      "fanout": "all"
+    }
+  }
+}
+```
+
+## Fields
+
+| Field | Default | |
+|---|---|---|
+| `max_participants` | `300` | How many people can be in the room, without [hidden](/guides/roles#the-hidden-role) ones |
+| `max_cohosts` | `12` | How many co-hosts at once. Together with one host, this is also how many can send |
+| `cohost_mode` | `request_approve` | `closed`, `invite_only`, `request_approve` or `open`. See [Co-hosts](/guides/co-hosts#rules-of-the-room) |
+| `invite_timeout_ms` | `60000` | How long an invite waits for an answer |
+| `chat_history` | `50` | How many chat messages a person gets when they join |
+| `empty_timeout_ms` | `60000` | How long a room stays when nobody is in it |
+| `auto_create` | `true` | A room starts when the first person joins. With `false`, your backend must create it. Only in the file |
+| `recording` | Off | See below |
+| `data_tracks` | None | See below |
+
+## recording
+
+| Field | Default | |
+|---|---|---|
+| `auto` | `false` | Record every live by itself |
+| `who` | `everyone` | Or `hosts` |
+| `layout` | `scene` | `grid`, `spotlight`, `screen` or `scene` |
+| `orientation` | The first camera's | `landscape` or `portrait` |
+| `include_data` | `false` | Also save topics with `record` |
+
+See [Record every room](/guides/recording#record-every-room).
+
+## data_tracks
+
+One entry for each topic. The name has up to 32 lowercase letters, digits and underscores. A room's own `data_tracks` replaces the list in the file.
+
+| Field | Default | |
+|---|---|---|
+| `schema` | Required | What a sample looks like. `{}` allows anything |
+| `delivery` | Required | `latest`, `every` or `event` |
+| `rate_in_hz` | Required | Samples a second from each sender |
+| `fanout` | Required | Who gets them: `all`, `host`, `role:cohost` (or another role) or `none` |
+| `rate_out_hz` | `0` | Batches a second to each receiver. `0` sends at once |
+| `aggregate` | None | A list: `min:field`, `max:field`, `avg:field` or `topN:field:5`. Only with `latest` |
+| `record` | `false` | Add it to recordings and HLS |
+| `max_bytes` | `512` | The largest sample |
+
+A schema can have `type` (only `object`), `properties`, `required` and `additionalProperties`. A property's `type` is `integer`, `number`, `string` or `boolean`, with `minimum`, `maximum` or `maxLength`. Other JSON Schema words are refused, except notes such as `title` and `description`.
+
+See [Custom data](/guides/data) for what each choice means.
+
+## Mistakes are refused
+
+The server refuses a field it doesn't know and a value outside the table below, and says which one:
+
+```text
+policy.max_participant is not a known field (did you mean max_participants?)
+policy.max_cohosts: 1000 is more than 50
+```
+
+`POST /v0/rooms` answers `bad_request`. With a mistake in the policy file, the server doesn't start.
+
+| Field | From | To |
+|---|---|---|
+| `max_participants` | 1 | 100000 |
+| `max_cohosts` | 0 | 50 |
+| `invite_timeout_ms` | 5000 | 600000 |
+| `chat_history` | 0 | 500 |
+| `rate_in_hz` | 0.01 | 60 |
+| `rate_out_hz` | 0 | 60 |
+| `max_bytes` | 1 | 4096 |

@@ -1,0 +1,38 @@
+{
+  "name": "@allez/client",
+  "version": "0.1.0",
+  "description": "Allez for the browser: rooms, live media, data tracks.",
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/wanzalabs/allez.git", "directory": "web/packages/client" },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "dev:publish": "esbuild dev/publish.ts --bundle --format=esm --outfile=dev/out/publish.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/ws": "^8",
+    "esbuild": "^0.25",
+    "fake-mediastreamtrack": "^2",
+    "typescript": "~5.9",
+    "vitest": "^3",
+    "ws": "^8"
+  },
+  "dependencies": {
+    "mediasoup-client": "^3"
+  }
+}

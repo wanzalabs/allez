@@ -1,0 +1,28 @@
+[package]
+name = "allez-engine"
+description = "Allez application layer: room + session actors, protocol <-> domain mapping"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+allez-protocol.workspace = true
+allez-domain.workspace = true
+allez-media.workspace = true
+allez-auth.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid = { version = "1", features = ["v4"] }
+base64 = "0.22"
+ciborium = "0.2"
+
+[dev-dependencies]
+serde_json.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

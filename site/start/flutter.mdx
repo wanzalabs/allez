@@ -1,0 +1,169 @@
+---
+title: "Flutter quickstart"
+description: "A live screen for Android and iOS."
+---
+
+You will make an app that joins a room. A host goes live with the phone's camera, and a viewer watches.
+
+**Before you start:** [run a server](/start/run-a-server) and keep its terminal open. You need Flutter 3.32 or newer.
+
+## 1. Make an app and add the package
+
+The package isn't on pub.dev yet, so use it from the repository. Next to the `allez` folder:
+
+```bash
+flutter create --platforms=android,ios my_live
+cd my_live
+flutter pub add allez --path ../allez/sdk
+```
+
+## 2. Ask for the camera and microphone
+
+<Tabs>
+  <Tab title="Android">
+    In `android/app/src/main/AndroidManifest.xml`, add these above `<application>`:
+
+    ```xml
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    ```
+
+    The app needs Android 7.0 (API 24) or newer.
+  </Tab>
+  <Tab title="iOS">
+    In `ios/Runner/Info.plist`, add these inside `<dict>`:
+
+    ```xml
+    <key>NSCameraUsageDescription</key>
+    <string>To show you in the live room.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>So others can hear you in the live room.</string>
+    ```
+
+    Without them, iOS closes the app when it opens the camera.
+  </Tab>
+</Tabs>
+
+## 3. Write the app
+
+Replace `lib/main.dart`:
+
+```dart lib/main.dart
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:allez/allez.dart';
+
+const url = String.fromEnvironment('LIVE_URL');
+const token = String.fromEnvironment('LIVE_TOKEN');
+
+void main() => runApp(const MaterialApp(home: LiveScreen()));
+
+class LiveScreen extends StatefulWidget {
+  const LiveScreen({super.key});
+
+  @override
+  State<LiveScreen> createState() => _LiveScreenState();
+}
+
+class _LiveScreenState extends State<LiveScreen> {
+  LiveRoom? _room;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_join());
+  }
+
+  Future<void> _join() async {
+    try {
+      final room = await LiveRoom.connect(
+        url: Uri.parse(url),
+        tokenProvider: () async => token,
+      );
+      if (!mounted) return room.disconnect();
+      setState(() => _room = room);
+
+      if (room.local.canPublishVideo) {
+        await room.local.publishCamera();
+        await room.local.publishMicrophone();
+      }
+    } on AllezException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_room?.disconnect());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final room = _room;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: _error != null
+          ? Center(
+              child: Text(_error!, style: const TextStyle(color: Colors.white)),
+            )
+          : room == null
+          ? const Center(child: CircularProgressIndicator())
+          : SafeArea(child: LiveStage(room: room)),
+    );
+  }
+}
+```
+
+What each part does:
+
+- **`LiveRoom.connect`** joins the room and gets everything ready. It throws an `AllezException` if it can't.
+- **`LiveStage`** shows the host large and everyone else on camera in small squares. The SDK has other layouts too.
+- **`disconnect`** leaves the room and turns the camera off.
+
+## 4. Try it
+
+Give the app the address and a token when you start it. For a phone on the same Wi-Fi, use the `Phones` address that the server printed:
+
+```bash
+flutter run --dart-define=LIVE_URL=ws://192.168.1.5:7880/v0/ws --dart-define=LIVE_TOKEN=YOUR_HOST_TOKEN
+```
+
+For an Android emulator, use `ws://10.0.2.2:7880/v0/ws`.
+
+Then start it on a second device with the **viewer** token. No second device? Use the page from the [web quickstart](/start/web) as the viewer: both join the same room.
+
+<Tip>
+  Some Android emulators have only a back camera. If the camera doesn't open, use `publishCamera(const CameraOptions(frontFacing: false))`.
+</Tip>
+
+## Get tokens from your backend
+
+`--dart-define` is for tests only: what you put there ends up inside the app. In a real app, `tokenProvider` asks your backend for a token each time:
+
+```dart
+import 'package:allez/allez.dart';
+
+Future<LiveRoom> joinLesson(
+  Future<String> Function() fetchToken,
+  String deviceId,
+) => LiveRoom.connect(
+  url: Uri.parse('wss://live.example.com/v0/ws'),
+  tokenProvider: fetchToken,
+  options: RoomOptions(deviceId: deviceId),
+);
+```
+
+- **`tokenProvider`** is called when the app joins, when it reconnects, and before the current token runs out.
+- **`deviceId`** is any text that stays the same on this phone. Make one the first time the app runs, and store it. With it, someone whose app closed by accident can join again at once. Without it, the server sees a new device, and can refuse the join for up to 20 seconds, until it notices that the old connection is gone.
+
+## In the background
+
+On Android, the camera and microphone keep working when the person leaves the app, and a notification says so. The SDK does this by itself. You can change the text or turn it off with `RoomOptions(background: ...)`.
+
+The SDK does nothing special in the background on iOS.

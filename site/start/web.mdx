@@ -1,0 +1,167 @@
+---
+title: "Web quickstart"
+description: "Put a host and a viewer in a room, with plain TypeScript."
+---
+
+You will make one small page. A host who opens it goes live with their camera. A viewer who opens it watches.
+
+**Before you start:** [run a server](/start/run-a-server) and keep its terminal open. You need its tokens. You also need Node.js and pnpm.
+
+## 1. Build the package
+
+The package isn't on npm yet, so build it from the repository:
+
+```bash
+cd allez/web
+pnpm install
+pnpm --filter @allez/client build
+pnpm --filter @allez/client exec pnpm pack --pack-destination ../..
+```
+
+This makes `allez/web/allez-client-0.1.0.tgz`.
+
+## 2. Make a project
+
+Next to the `allez` folder:
+
+```bash
+mkdir my-live
+cd my-live
+pnpm init
+pnpm add ../allez/web/allez-client-0.1.0.tgz
+pnpm add -D vite typescript
+```
+
+## 3. Write the page
+
+```html index.html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>My live</title>
+  </head>
+  <body>
+    <form id="join">
+      <input id="token" placeholder="Paste a token" autocomplete="off" />
+      <button>Join</button>
+    </form>
+    <p id="status"></p>
+    <div id="stage"></div>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>
+```
+
+```ts main.ts
+import { captureCamera, captureMicrophone, type RemoteTrack, Room } from "@allez/client";
+
+const form = document.querySelector<HTMLFormElement>("#join")!;
+const token = document.querySelector<HTMLInputElement>("#token")!;
+const status = document.querySelector<HTMLParagraphElement>("#status")!;
+const stage = document.querySelector<HTMLDivElement>("#stage")!;
+
+// Show or play one track that someone else sends.
+function show(track: RemoteTrack) {
+  const element = document.createElement(track.kind);
+  element.autoplay = true;
+  if (element instanceof HTMLVideoElement) {
+    element.playsInline = true;
+    element.width = 480;
+  }
+  stage.append(element);
+  const detach = track.attach(element);
+  track.on("ended", () => {
+    detach();
+    element.remove();
+  });
+}
+
+// Send our camera and microphone, and show our own picture.
+async function goLive(room: Room) {
+  const camera = await captureCamera();
+  const microphone = await captureMicrophone();
+
+  const preview = document.createElement("video");
+  preview.srcObject = new MediaStream([camera]);
+  preview.muted = true;
+  preview.playsInline = true;
+  preview.autoplay = true;
+  preview.width = 480;
+  stage.append(preview);
+
+  await room.publish(camera);
+  await room.publish(microphone);
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  form.hidden = true;
+
+  const room = new Room({
+    url: "ws://localhost:7880/v0/ws",
+    token: token.value.trim(),
+  });
+  room.on("track", show);
+  room.on("state", (state) => (status.textContent = state));
+
+  try {
+    await room.connect();
+    if (room.self?.role === "host") await goLive(room);
+  } catch (error) {
+    status.textContent = String(error);
+    form.hidden = false;
+    await room.leave();
+  }
+});
+```
+
+What each part does:
+
+- **`new Room`** does nothing until `connect`.
+- **`track`** fires for every audio or video track you receive, including those that were there before you joined.
+- **`attach`** also tells the server how big the video is on the page, so a small one uses less data.
+- **`publish`** sends a camera in three sizes, so each viewer can get the right one.
+
+## 4. Try it
+
+```bash
+pnpm exec vite
+```
+
+1. Open the address that Vite prints. Paste the **host** token, press **Join** and allow the camera and microphone.
+2. Open the same address in a second window. Paste the **viewer** token and press **Join**.
+
+The second window plays the host's video.
+
+<Tip>
+  Use headphones or mute the second window, or the microphone will pick up its own sound.
+</Tip>
+
+## Get tokens from your backend
+
+Pasting a token is fine for a test. In your app, give the SDK a function that asks your backend for one:
+
+```ts
+const room = new Room({
+  url: "wss://live.example.com/v0/ws",
+  token: async () => {
+    const response = await fetch("/api/live-token", { method: "POST" });
+    if (!response.ok) throw new Error("no token");
+    return response.text();
+  },
+});
+```
+
+The SDK calls it when it joins, when it reconnects, and before the current token runs out. With a plain string it can't get a new one, so the person is disconnected when the token ends.
+
+<Note>
+  Browsers allow the camera only on `localhost` or on `https://` pages. An `https://` page can only connect to a `wss://` address.
+</Note>
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="React quickstart" href="/start/react">The same page with hooks.</Card>
+  <Card title="Core ideas" href="/start/core-ideas">Roles, tracks and tokens.</Card>
+</CardGroup>

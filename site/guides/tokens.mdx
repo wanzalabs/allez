@@ -1,0 +1,132 @@
+---
+title: "Tokens"
+description: "Let people into a room, from your backend."
+---
+
+Everyone who joins needs a token. Your backend makes it, because your backend knows who the person is and what they may do. Allez has no user accounts of its own.
+
+## Make a token
+
+A token is a JWT signed with HS256, using the server's secret (`ALLEZ_TOKEN_SECRET`). Any JWT library works. With [jose](https://github.com/panva/jose) in Node.js:
+
+```ts token.ts
+import { SignJWT } from "jose";
+
+const secret = new TextEncoder().encode(process.env.ALLEZ_TOKEN_SECRET);
+
+export function joinToken(user: { id: string; name: string }, room: string, role: "host" | "cohost" | "audience") {
+  return new SignJWT({ name: user.name, room, role })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuer("my-app")
+    .setSubject(user.id)
+    .setIssuedAt()
+    .setExpirationTime("1h")
+    .sign(secret);
+}
+```
+
+Check who is asking before you sign. This endpoint decides the role itself, and doesn't take it from the request:
+
+```ts server.ts
+import { createServer } from "node:http";
+import { joinToken } from "./token.js";
+
+createServer(async (request, response) => {
+  if (request.method !== "POST" || request.url !== "/api/live-token") {
+    response.writeHead(404).end();
+    return;
+  }
+  // Replace this with your own login check.
+  const user = { id: "user-123", name: "Ann", teacher: true };
+  response.end(await joinToken(user, "lesson-42", user.teacher ? "host" : "audience"));
+}).listen(8080);
+```
+
+<Warning>
+  Keep the secret on your backend. Anyone who has it can make a host token for any room.
+</Warning>
+
+## What goes in
+
+| Claim | Required | Meaning |
+|---|---|---|
+| `iss` | Yes | A name for your app |
+| `sub` | Yes | The user id. It must be unique in the room |
+| `room` | Yes | The room id |
+| `role` | Yes | `host`, `cohost`, `audience` or `hidden` |
+| `exp` | Yes | Unix seconds |
+| `iat` | Yes | Unix seconds |
+| `name` | No | The name others see. Without it, they see the user id |
+| `meta` | No | Anything your app wants others to see about them, such as `{ "avatar": "https://…" }`. A JSON object of 2 KB at most |
+| `caps` | No | The exact list of capabilities. See [Roles and permissions](/guides/roles) |
+
+The secret must be at least 32 bytes. The server accepts a clock difference of up to 30 seconds.
+
+## Change a name during a live
+
+People keep the name from their token. To let someone change their own, for example a guest who came in without one, add `self:update` to their [`caps`](/guides/roles#give-fewer-or-more):
+
+<CodeGroup>
+
+```ts Web
+await room.updateSelf({ name: "Sara", meta: { avatar: "https://example.com/sara.png" } });
+```
+
+```dart Flutter
+await room.local.updateSelf(name: 'Sara', meta: {'avatar': 'https://example.com/sara.png'});
+```
+
+</CodeGroup>
+
+Everyone sees it at once. Give only a name, or only `meta`, to keep the other. A new `meta` replaces the old one completely.
+
+The new name stays after a reconnect. It ends when they leave, so save it in your backend too if it should last.
+
+<Warning>
+  Whoever has `self:update` can take any name, the host's included, and put anything in `meta`. Tell people apart by their user id, and show who the host is by their `role`.
+</Warning>
+
+## Give the SDK a function
+
+Pass a function that fetches a token, not a fixed string. The SDK then gets a new one by itself.
+
+<CodeGroup>
+
+```ts Web
+const room = new Room({
+  url: "wss://live.example.com/v0/ws",
+  token: () => fetch("/api/live-token", { method: "POST" }).then((r) => r.text()),
+});
+```
+
+```dart Flutter
+final room = await LiveRoom.connect(
+  url: Uri.parse('wss://live.example.com/v0/ws'),
+  tokenProvider: fetchToken,
+);
+```
+
+</CodeGroup>
+
+The function is called when joining, when reconnecting, and before the current token runs out.
+
+## How long should it last?
+
+An hour is a good choice. A token that ends doesn't cut off a person whose app can get a new one.
+
+- 60 seconds before the end, the server warns the app and the SDK renews.
+- If no new token comes, the person is disconnected when the old one ends. The reason is `expired`.
+
+A renewal only makes the stay longer. The new token must be for the same user and the same room. A different role or `caps` in it changes nothing for someone who is already in the room: to change a role, use [co-hosts](/guides/co-hosts).
+
+## Tokens for tests
+
+The dev server makes them for you:
+
+```bash
+./target/release/allez dev token ann host --room lesson-42 --name "Ann"
+```
+
+## Tokens for your backend
+
+The [Server API](/guides/webhooks#call-the-server-from-your-backend) takes a fixed secret, or a short token made with the same secret as above. Such a token has `room: "*"` and lasts 10 minutes at most. It can't join a room.

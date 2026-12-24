@@ -1,0 +1,88 @@
+---
+title: "Ports and network"
+description: "What to open, and how to set up the domain."
+---
+
+## Ports
+
+| Port | Protocol | For | Open to |
+|---|---|---|---|
+| `443` | TCP | Your web server, which passes on to Allez | Everyone |
+| `40000` and up, one for each worker | UDP | Video, sound and data | Everyone |
+| `7880` | TCP | Allez itself, without encryption | Only your web server |
+
+Allez takes the media ports from `ALLEZ_RTC_PORTS`, `40000-40199` by default. It uses one for each worker, however many people come. With 8 cores you can set `40000-40007` and open just those.
+
+Recordings also use UDP ports 50000 to 59999, only inside the machine. Don't open them.
+
+## Two addresses
+
+People reach your server in two ways, and both must work:
+
+1. **The WebSocket,** at the `wss://` address in your app. It goes through your web server.
+2. **Video and sound,** straight to `ALLEZ_ANNOUNCED_ADDRESS` over UDP. This can't go through a web server or a CDN. Set it to the public IP address of the machine.
+
+If the first works and the second doesn't, people can join and chat but see no video.
+
+## The web server
+
+Allez doesn't do encryption itself. Put a web server in front that has a certificate, passes on WebSocket connections, and sends everything to port 7880.
+
+<CodeGroup>
+
+```text Caddy
+live.example.com {
+	@private path /metrics /inspect /v0/inspect/*
+	respond @private 404
+	reverse_proxy 127.0.0.1:7880
+}
+```
+
+```text nginx
+server {
+    listen 443 ssl;
+    server_name live.example.com;
+    ssl_certificate     /etc/ssl/live.example.com.pem;
+    ssl_certificate_key /etc/ssl/live.example.com.key;
+
+    location ~ ^/(metrics|inspect|v0/inspect) { return 404; }
+
+    location / {
+        proxy_pass http://127.0.0.1:7880;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+    }
+}
+```
+
+</CodeGroup>
+
+Both hide the metrics and the inspector from the outside.
+
+Then start Allez with `ALLEZ_LISTEN=127.0.0.1:7880`, so nobody can go around the web server. Your apps connect to `wss://live.example.com/v0/ws`.
+
+## Strict networks: TURN
+
+Some company and mobile networks block UDP, or let people out only over TCP. Those people need a **TURN** server, which passes the video on. Allez works with [coturn](https://github.com/coturn/coturn) and other TURN servers that share a secret the same way.
+
+```text turnserver.conf
+listening-port=3478
+realm=live.example.com
+use-auth-secret
+static-auth-secret=A_LONG_RANDOM_SECRET
+allowed-peer-ip=203.0.113.10
+no-cli
+```
+
+`allowed-peer-ip` is the address of your Allez server. Without it, others could use the relay to reach your own network. coturn also needs its relay ports open, UDP 49152 to 65535 by default.
+
+Tell Allez about it:
+
+```bash Server settings
+ALLEZ_TURN_URLS=turn:turn.example.com:3478?transport=udp,turn:turn.example.com:3478?transport=tcp
+ALLEZ_TURN_SECRET=A_LONG_RANDOM_SECRET
+```
+
+The SDKs get the address and a password from the server when they join, and use it only when the direct way doesn't work. The password changes and runs out by itself.

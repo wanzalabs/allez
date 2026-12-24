@@ -1,0 +1,165 @@
+---
+title: "Server API"
+description: "Control rooms from your backend over HTTP."
+---
+
+All paths start at your server's address, such as `https://live.example.com`. Bodies and answers are JSON.
+
+## Sign in
+
+Send `Authorization: Bearer …` with one of:
+
+- **The secret** in [`ALLEZ_API_SECRET`](/reference/server-settings#sign-in).
+- **A backend token** for the room `*`, which lasts 10 minutes at most. See [Tokens for your backend](/guides/tokens#tokens-for-your-backend).
+
+The dev server asks for nothing.
+
+Every answer has an `x-request-id`. An error has a [code](/reference/errors) and a message:
+
+```json
+{ "error": { "code": "not_found", "message": "room lesson-42" } }
+```
+
+A field that the server doesn't know, or a value out of range, is refused with `bad_request`. The message names it.
+
+## Create a room
+
+`POST /v0/rooms` → `201` with the [room](#the-room)
+
+| Field | | |
+|---|---|---|
+| `room_id` | Required | 1 to 128 characters: letters, digits and signs, no spaces |
+| `policy` | Optional | [Room policy](/reference/room-policy). What you leave out comes from the server's own policy |
+
+Fails with `conflict` if the room is already live. You don't have to create rooms: by default a room starts when the first person joins.
+
+## List live rooms
+
+`GET /v0/rooms` → `200` with `rooms`, the newest first, and `total`
+
+| Query | | |
+|---|---|---|
+| `limit` | Optional | 1 to 500 rooms, 100 if left out |
+
+`total` counts every live room of the project. Each room in `rooms` has:
+
+| Field | |
+|---|---|
+| `id` | |
+| `started_at` | In ms |
+| `counts` | `viewers` and `cohosts` |
+| `tracks` | How many tracks are being sent |
+
+If you run several servers, each one lists only its own rooms.
+
+## Get a room
+
+`GET /v0/rooms/{room}` → `200` with the [room](#the-room)
+
+Fails with `not_found` if it isn't live.
+
+## End a room
+
+`POST /v0/rooms/{room}/end` → `204`
+
+## Remove someone
+
+`POST /v0/rooms/{room}/participants/{user}/kick` → `204`
+
+| Field | | |
+|---|---|---|
+| `reason` | Optional | Sent to the person's app. Up to 200 characters |
+| `ban_ms` | Optional | How long they can't come back. Up to 7 days (`604800000`) |
+
+The body can be empty. This can remove a host too.
+
+## Change the shared state
+
+`PATCH /v0/rooms/{room}/state` → `204`
+
+| Field | | |
+|---|---|---|
+| `set` | Required | Keys and their new values, anything but `null`. `{}` if you only delete |
+| `delete` | Optional | A list of keys |
+
+Either all of it happens or nothing. The same [limits](/guides/chat-and-state#limits-2) apply. People see `server` as the writer.
+
+## Send data
+
+`POST /v0/rooms/{room}/data/{topic}` → `200` with `{ "sent": 1 }`
+
+| Field | | |
+|---|---|---|
+| `samples` | Required | 1 to 500 of `{ "payload": { … }, "ts": 1767225600000 }` |
+
+`ts` is when the sample was taken, in ms, and is optional. The payload is an object that fits the topic's schema. People see `server` as the sender.
+
+## Start a recording or stream
+
+`POST /v0/rooms/{room}/egress` → `200` with the [output](#the-output)
+
+| Field | For | |
+|---|---|---|
+| `type` | All | Required: `composite`, `track`, `hls` or `rtmp` |
+| `layout` | `composite`, `rtmp` | `grid`, `spotlight`, `screen` or `scene` |
+| `orientation` | `composite`, `rtmp` | `landscape` or `portrait` |
+| `tracks` | `composite`, `track` | Only these track ids or user ids |
+| `include_data` | All but `rtmp` | `true` adds data topics with `"record": true` |
+| `rtmp_url` | `rtmp` | Required there. `rtmp://` or `rtmps://` with the stream key |
+
+See [Recording](/guides/recording) and [Streaming out](/guides/streaming).
+
+## Follow and stop outputs
+
+| Request | Answer |
+|---|---|
+| `GET /v0/rooms/{room}/egress` | `200` with a list of outputs |
+| `GET /v0/rooms/{room}/egress/{id}` | `200` with one |
+| `DELETE /v0/rooms/{room}/egress/{id}` | `200`. Stops it |
+| `GET /v0/rooms/{room}/egress/{id}/files/{name}` | The file, or `302` to a link into your storage that works for one hour |
+
+Outputs belong to a live room. After the room ends, the first three answer `not_found`. The [`egress.ended` webhook](/guides/webhooks) has the final list of files.
+
+## The room
+
+| Field | |
+|---|---|
+| `room` | `id`, `status`, `policy` and `started_at` |
+| `counts` | `viewers` and `cohosts` |
+| `tracks` | What is being sent: `track_id`, `owner`, `kind`, `source`, `paused` and more |
+| `egress` | Its outputs |
+
+## The output
+
+| Field | |
+|---|---|
+| `egress_id`, `room_id`, `type` | |
+| `status` | `starting`, `active`, `stopping`, `complete` or `failed` |
+| `started_at`, `ended_at` | In ms |
+| `playback_url` | Only `hls` |
+| `error` | Why it failed |
+| `files` | Only recordings |
+
+Each file has:
+
+| Field | |
+|---|---|
+| `url` | A path on this server |
+| `kind` | `mp4`, `track` or `data` |
+| `track_id`, `user_id`, `source` | Only `track` |
+| `started_at`, `ended_at` | In ms |
+| `duration_ms`, `bytes` | Once it is finished |
+
+## Without signing in
+
+| Request | |
+|---|---|
+| `GET /healthz` | `ok` while the server runs |
+| `GET /metrics` | `allez_rooms`, the number of live rooms, for Prometheus |
+| `GET /hls/{id}/{file}` | HLS streams, for anyone with the link |
+
+## Inspector
+
+A page at `/inspect` that shows live rooms, and each person's packet loss, bitrate and level. It is open in the dev server. Elsewhere it exists only with [`ALLEZ_INSPECT_SECRET`](/reference/server-settings#sign-in), and asks for that secret.
+
+The same as JSON, with `Authorization: Bearer …`: `GET /v0/inspect/rooms` and `GET /v0/inspect/rooms/{room}`.

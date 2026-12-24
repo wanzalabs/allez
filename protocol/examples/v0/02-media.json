@@ -1,0 +1,216 @@
+[
+ {
+  "name": "device caps",
+  "envelope": {
+   "v": 0,
+   "t": "media.device",
+   "ts": 1765980000000,
+   "id": "c-9a",
+   "d": {
+    "rtp_capabilities": {
+     "codecs": [],
+     "headerExtensions": []
+    }
+   }
+  }
+ },
+ {
+  "name": "transport create",
+  "envelope": {
+   "v": 0,
+   "t": "transport.create",
+   "ts": 1765980000000,
+   "d": {
+    "direction": "send",
+    "sctp": true
+   },
+   "id": "c-10"
+  }
+ },
+ {
+  "name": "transport create ok",
+  "reply_to_t": "transport.create",
+  "envelope": {
+   "v": 0,
+   "t": "ok",
+   "ts": 1765980000000,
+   "d": {
+    "transport_id": "tr-1",
+    "ice_parameters": {
+     "usernameFragment": "x",
+     "password": "y",
+     "iceLite": true
+    },
+    "ice_candidates": [
+     {
+      "foundation": "udpcandidate",
+      "ip": "203.0.113.10",
+      "port": 40000,
+      "priority": 1076302079,
+      "protocol": "udp",
+      "type": "host"
+     }
+    ],
+    "dtls_parameters": {
+     "role": "auto",
+     "fingerprints": []
+    },
+    "sctp_parameters": {
+     "port": 5000,
+     "OS": 1024,
+     "MIS": 1024,
+     "maxMessageSize": 262144
+    },
+    "ice_servers": [
+     {
+      "urls": [
+       "turns:turn.example.com:443?transport=tcp"
+      ],
+      "username": "1765980900:user-abc",
+      "credential": "c2VjcmV0"
+     }
+    ]
+   },
+   "id": "s-10",
+   "re": "c-10"
+  }
+ },
+ {
+  "name": "produce camera",
+  "envelope": {
+   "v": 0,
+   "t": "media.produce",
+   "ts": 1765980000000,
+   "d": {
+    "transport_id": "tr-1",
+    "kind": "video",
+    "source": "camera",
+    "rtp_parameters": {
+     "codecs": [],
+     "encodings": [
+      {
+       "rid": "r0"
+      },
+      {
+       "rid": "r1"
+      },
+      {
+       "rid": "r2"
+      }
+     ]
+    },
+    "orientation": "portrait"
+   },
+   "id": "c-11"
+  }
+ },
+ {
+  "name": "produce ok",
+  "reply_to_t": "media.produce",
+  "envelope": {
+   "v": 0,
+   "t": "ok",
+   "ts": 1765980000000,
+   "d": {
+    "track_id": "t_v9"
+   },
+   "id": "s-11",
+   "re": "c-11"
+  }
+ },
+ {
+  "name": "visibility hint",
+  "envelope": {
+   "v": 0,
+   "t": "media.set_visibility",
+   "ts": 1765980000000,
+   "d": {
+    "consumer_id": "co-4",
+    "visible": false
+   },
+   "id": "c-12"
+  }
+ },
+ {
+  "name": "send layers",
+  "envelope": {
+   "v": 0,
+   "t": "media.send_layers",
+   "ts": 1765980000000,
+   "d": {
+    "track_id": "tr-1",
+    "max_layer": "r0"
+   }
+  }
+ },
+ {
+  "name": "layer change",
+  "envelope": {
+   "v": 0,
+   "t": "subscription.layer",
+   "ts": 1765980000000,
+   "d": {
+    "consumer_id": "co-4",
+    "layer": null,
+    "reason": "visibility"
+   }
+  }
+ },
+ {
+  "name": "level",
+  "envelope": {
+   "v": 0,
+   "t": "subscription.level",
+   "ts": 1765980000000,
+   "d": {
+    "level": 4
+   }
+  }
+ },
+ {
+  "name": "stop command",
+  "envelope": {
+   "v": 0,
+   "t": "media.stop",
+   "ts": 1765980000000,
+   "d": {
+    "track_ids": [
+     "t_v9"
+    ],
+    "reason": "demoted"
+   },
+   "id": "s-12"
+  }
+ },
+ {
+  "name": "stats",
+  "envelope": {
+   "v": 0,
+   "t": "stats.report",
+   "ts": 1765980000000,
+   "d": {
+    "level": 1,
+    "transports": [
+     {
+      "transport_id": "tr-1",
+      "rtt_ms": 182.5,
+      "bytes_sent": 1203344,
+      "bytes_received": 5523001,
+      "relayed": true
+     }
+    ],
+    "tracks": [
+     {
+      "track_id": "t_v1",
+      "direction": "in",
+      "bitrate_bps": 480000,
+      "packet_loss": 0.03,
+      "fps": 24,
+      "freeze_count": 1,
+      "layer": "r1"
+     }
+    ]
+   }
+  }
+ }
+]

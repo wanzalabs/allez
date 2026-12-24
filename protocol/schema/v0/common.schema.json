@@ -1,0 +1,361 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wanzalabs/allez/schema/v0/common.schema.json",
+  "title": "Allez v0 common types",
+  "definitions": {
+    "Id": {
+      "description": "Opaque identifier. Printable ASCII, no spaces.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:@-]+$"
+    },
+    "UnixMs": {
+      "description": "Unix time in milliseconds (server time unless stated).",
+      "type": "integer",
+      "minimum": 0
+    },
+    "Rev": {
+      "description": "Monotonic revision counter.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "AnyJson": {
+      "description": "Any JSON value; validated by an app-declared schema where one applies."
+    },
+    "Meta": {
+      "description": "Free-form app metadata, max 2 KiB serialized (enforced by the server).",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "Empty": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "Role": {
+      "type": "string",
+      "enum": [
+        "host",
+        "cohost",
+        "audience",
+        "hidden"
+      ]
+    },
+    "Capability": {
+      "description": "subscribe | publish:video | publish:audio | publish:screen | publish:data:<topic> | chat:send | chat:moderate | moderate | invite | state:write:<key> | self:update | room:end | room:create | room:record",
+      "type": "string",
+      "pattern": "^(subscribe|publish:(video|audio|screen)|publish:data:[a-z0-9_]{1,32}|chat:(send|moderate)|moderate|invite|state:write:[a-z0-9_]{1,32}|self:update|room:(end|create|record))$"
+    },
+    "Capabilities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Capability"
+      },
+      "maxItems": 64
+    },
+    "ErrorCode": {
+      "type": "string",
+      "enum": [
+        "bad_request",
+        "unauthorized",
+        "forbidden",
+        "not_found",
+        "conflict",
+        "rate_limited",
+        "room_full",
+        "room_closed",
+        "quota_exceeded",
+        "too_large",
+        "unsupported_version",
+        "internal"
+      ]
+    },
+    "MediaFlags": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cam",
+        "mic"
+      ],
+      "properties": {
+        "cam": {
+          "type": "boolean"
+        },
+        "mic": {
+          "type": "boolean"
+        },
+        "screen": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "idx",
+        "name",
+        "role",
+        "media",
+        "tracks",
+        "joined_at"
+      ],
+      "properties": {
+        "user_id": {
+          "$ref": "#/definitions/Id"
+        },
+        "idx": {
+          "description": "Small per-room index used in binary data frames.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "role": {
+          "$ref": "#/definitions/Role"
+        },
+        "meta": {
+          "$ref": "#/definitions/Meta"
+        },
+        "media": {
+          "$ref": "#/definitions/MediaFlags"
+        },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Id"
+          }
+        },
+        "joined_at": {
+          "$ref": "#/definitions/UnixMs"
+        },
+        "reconnecting": {
+          "type": "boolean"
+        }
+      }
+    },
+    "TrackKind": {
+      "type": "string",
+      "enum": [
+        "video",
+        "audio",
+        "data"
+      ]
+    },
+    "TrackSource": {
+      "description": "camera | microphone | screen | custom, or a declared data topic name for kind=data.",
+      "type": "string",
+      "pattern": "^(camera|microphone|screen|custom|[a-z0-9_]{1,32})$"
+    },
+    "Orientation": {
+      "type": "string",
+      "enum": [
+        "portrait",
+        "landscape"
+      ]
+    },
+    "LayerId": {
+      "type": "string",
+      "enum": [
+        "r0",
+        "r1",
+        "r2"
+      ]
+    },
+    "Layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/LayerId"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_bitrate_bps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_fps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        }
+      }
+    },
+    "Track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_id",
+        "owner",
+        "kind",
+        "source",
+        "paused"
+      ],
+      "properties": {
+        "track_id": {
+          "$ref": "#/definitions/Id"
+        },
+        "owner": {
+          "$ref": "#/definitions/Id"
+        },
+        "kind": {
+          "$ref": "#/definitions/TrackKind"
+        },
+        "source": {
+          "$ref": "#/definitions/TrackSource"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Layer"
+          },
+          "maxItems": 3
+        },
+        "paused": {
+          "type": "boolean"
+        },
+        "orientation": {
+          "$ref": "#/definitions/Orientation"
+        },
+        "topic_id": {
+          "description": "kind=data only.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        }
+      }
+    },
+    "InviteKind": {
+      "type": "string",
+      "enum": [
+        "cohost_request",
+        "cohost_invite"
+      ]
+    },
+    "InviteStatus": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "accepted",
+        "refused",
+        "cancelled",
+        "timeout",
+        "failed"
+      ]
+    },
+    "Invite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invite_id",
+        "kind",
+        "from",
+        "status",
+        "created_at",
+        "expires_at"
+      ],
+      "properties": {
+        "invite_id": {
+          "$ref": "#/definitions/Id"
+        },
+        "kind": {
+          "$ref": "#/definitions/InviteKind"
+        },
+        "from": {
+          "$ref": "#/definitions/Id"
+        },
+        "to": {
+          "$ref": "#/definitions/Id"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "status": {
+          "$ref": "#/definitions/InviteStatus"
+        },
+        "created_at": {
+          "$ref": "#/definitions/UnixMs"
+        },
+        "expires_at": {
+          "$ref": "#/definitions/UnixMs"
+        }
+      }
+    },
+    "ChatMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id",
+        "from",
+        "text",
+        "ts"
+      ],
+      "properties": {
+        "message_id": {
+          "$ref": "#/definitions/Id"
+        },
+        "from": {
+          "$ref": "#/definitions/Id"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "reply_to": {
+          "$ref": "#/definitions/Id"
+        },
+        "mentions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Id"
+          },
+          "maxItems": 20
+        },
+        "ts": {
+          "$ref": "#/definitions/UnixMs"
+        },
+        "rev": {
+          "description": "Room revision after the message (on broadcasts).",
+          "$ref": "#/definitions/Rev"
+        }
+      }
+    },
+    "StateEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "rev",
+        "by"
+      ],
+      "properties": {
+        "value": {
+          "$ref": "#/definitions/AnyJson"
+        },
+        "rev": {
+          "$ref": "#/definitions/Rev"
+        },
+        "by": {
+          "$ref": "#/definitions/Id"
+        }
+      }
+    }
+  }
+}

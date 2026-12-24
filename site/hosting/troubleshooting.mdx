@@ -1,0 +1,95 @@
+---
+title: "Troubleshooting"
+description: "Common problems, and how to find the cause."
+---
+
+Start with two things: the server's log, and the inspector at `/inspect`. The inspector shows who is in a room, what they send and receive, and what happened when.
+
+## Joining
+
+<AccordionGroup>
+  <Accordion title="Joining fails with unauthorized">
+    The server doesn't accept the token. Check that:
+    - your backend signs with the same `ALLEZ_TOKEN_SECRET` as the server;
+    - the token hasn't run out, and the clocks of both machines are right;
+    - the token has `iss`, `sub`, `room`, `role`, `iat` and `exp`. See [Tokens](/guides/tokens).
+  </Accordion>
+  <Accordion title="Joining fails with conflict">
+    The same user id is already connected from another device. Give each person their own id.
+  </Accordion>
+  <Accordion title="Joining fails with room_closed">
+    The room was ended less than 60 seconds ago. Use a new room id for each live.
+  </Accordion>
+  <Accordion title="Joining fails with not_found">
+    `auto_create` is `false` in the server's [policy file](/reference/room-policy), and nobody created the room.
+  </Accordion>
+  <Accordion title="The WebSocket doesn't connect">
+    Open `https://live.example.com/healthz`. If it doesn't say `ok`, the problem is the web server, the certificate or the domain. If it does, check that the web server passes on WebSocket connections, and that your app's address ends in `/v0/ws`. A page on `https` needs an address with `wss`.
+  </Accordion>
+</AccordionGroup>
+
+## Video and sound
+
+<AccordionGroup>
+  <Accordion title="People join and chat, but there is no video">
+    Video doesn't get through over UDP. Check that:
+    - `ALLEZ_ANNOUNCED_ADDRESS` is an address that people can reach. Behind a router or in a cloud, that is the public one, not one that starts with `10.` or `192.168.`;
+    - the UDP ports are open in the firewall of the machine **and** of your cloud;
+    - it works from another network. If only some people have the problem, they need [TURN](/hosting/network#strict-networks-turn).
+  </Accordion>
+  <Accordion title="The browser doesn't ask for the camera">
+    Browsers only allow it on `https` pages and on `localhost`.
+  </Accordion>
+  <Accordion title="There is video but no sound">
+    Browsers don't play sound until someone clicks or taps the page. Join after a click, as the [quickstart](/start/web) does. In React, also check that there is a `RoomAudio`.
+  </Accordion>
+  <Accordion title="The video is blurry">
+    The server picks a size that fits the element and the connection. A small `<video>` gets a small picture. On a slow connection the [quality level](/guides/connection#quality-for-each-viewer) goes down. The inspector shows both.
+  </Accordion>
+  <Accordion title="A co-host can't publish">
+    If their token has `caps`, it must name `publish:video`, `publish:audio` and `publish:screen` from the start. A new role can't add what the token left out.
+  </Accordion>
+</AccordionGroup>
+
+## Data
+
+<AccordionGroup>
+  <Accordion title="A data topic doesn't exist">
+    Topics are in the [room policy](/reference/room-policy#data_tracks). A room keeps the policy it started with, so end it and start again after a change.
+  </Accordion>
+  <Accordion title="Some samples are missing">
+    Samples above `rate_in_hz` are dropped without an error. So are samples over WebRTC that don't fit the schema or are too big.
+  </Accordion>
+</AccordionGroup>
+
+## Recordings, streams and webhooks
+
+<AccordionGroup>
+  <Accordion title="Starting a recording answers 501">
+    Recordings are off. Set `ALLEZ_EGRESS_DIR`, and check that ffmpeg is installed. The log says `egress off: ffmpeg not found` when the server starts without it.
+  </Accordion>
+  <Accordion title="A recording doesn't arrive in the bucket">
+    The server keeps it and tries again, so nothing is lost. The log says why: often the key, its permissions or the region.
+  </Accordion>
+  <Accordion title="An HLS stream stays on starting">
+    It waits for a host with a camera.
+  </Accordion>
+  <Accordion title="A stream to a platform fails">
+    Check the stream key, and that the address starts with `rtmp://` or `rtmps://`. `error` in the output says more.
+  </Accordion>
+  <Accordion title="Webhooks don't arrive">
+    Your address must answer with a 2xx status within 10 seconds. The log shows each failed try. Events that were given up are in the `dead` folder of `ALLEZ_WEBHOOK_DIR`.
+  </Accordion>
+  <Accordion title="The signature doesn't match">
+    Work it out over the body exactly as it came, before any JSON parsing. See [Webhooks](/guides/webhooks#receive-them).
+  </Accordion>
+</AccordionGroup>
+
+## The server doesn't start
+
+It says which setting is wrong:
+
+| Message | Do this |
+|---|---|
+| `ALLEZ_TOKEN_SECRET is required` | Set it in the environment of the service, not only in your shell |
+| `ALLEZ_ANNOUNCED_ADDRESS is required…` | Set it to your public IP address |

@@ -1,0 +1,2455 @@
+{
+ "about": "Expected composite tiles for scenes. The server (layout.rs), the TS client (scene.ts) and the Flutter SDK each test against this file. Tiles: [video id, x, y, width, height] in pixels, drawn in order.",
+ "cases": [
+  {
+   "name": "grid of 0",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [],
+   "tiles": []
+  },
+  {
+   "name": "grid of 1",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     0,
+     0,
+     1280,
+     720
+    ]
+   ]
+  },
+  {
+   "name": "grid of 2",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     20,
+     188,
+     610,
+     342
+    ],
+    [
+     "c1",
+     650,
+     188,
+     610,
+     342
+    ]
+   ]
+  },
+  {
+   "name": "grid of 3",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     44,
+     20,
+     586,
+     330
+    ],
+    [
+     "c1",
+     650,
+     20,
+     586,
+     330
+    ],
+    [
+     "c2",
+     346,
+     370,
+     586,
+     330
+    ]
+   ]
+  },
+  {
+   "name": "grid of 4",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c3",
+     "owner": "u3",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     44,
+     20,
+     586,
+     330
+    ],
+    [
+     "c1",
+     650,
+     20,
+     586,
+     330
+    ],
+    [
+     "c2",
+     44,
+     370,
+     586,
+     330
+    ],
+    [
+     "c3",
+     650,
+     370,
+     586,
+     330
+    ]
+   ]
+  },
+  {
+   "name": "grid of 5",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c3",
+     "owner": "u3",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c4",
+     "owner": "u4",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     20,
+     126,
+     400,
+     224
+    ],
+    [
+     "c1",
+     440,
+     126,
+     400,
+     224
+    ],
+    [
+     "c2",
+     860,
+     126,
+     400,
+     224
+    ],
+    [
+     "c3",
+     230,
+     370,
+     400,
+     224
+    ],
+    [
+     "c4",
+     650,
+     370,
+     400,
+     224
+    ]
+   ]
+  },
+  {
+   "name": "grid of 9",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c3",
+     "owner": "u3",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c4",
+     "owner": "u4",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c5",
+     "owner": "u5",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c6",
+     "owner": "u6",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c7",
+     "owner": "u7",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c8",
+     "owner": "u8",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     56,
+     22,
+     376,
+     212
+    ],
+    [
+     "c1",
+     452,
+     22,
+     376,
+     212
+    ],
+    [
+     "c2",
+     848,
+     22,
+     376,
+     212
+    ],
+    [
+     "c3",
+     56,
+     254,
+     376,
+     212
+    ],
+    [
+     "c4",
+     452,
+     254,
+     376,
+     212
+    ],
+    [
+     "c5",
+     848,
+     254,
+     376,
+     212
+    ],
+    [
+     "c6",
+     56,
+     486,
+     376,
+     212
+    ],
+    [
+     "c7",
+     452,
+     486,
+     376,
+     212
+    ],
+    [
+     "c8",
+     848,
+     486,
+     376,
+     212
+    ]
+   ]
+  },
+  {
+   "name": "grid of 10",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c3",
+     "owner": "u3",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c4",
+     "owner": "u4",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c5",
+     "owner": "u5",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c6",
+     "owner": "u6",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c7",
+     "owner": "u7",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c8",
+     "owner": "u8",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c9",
+     "owner": "u9",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     56,
+     22,
+     376,
+     212
+    ],
+    [
+     "c1",
+     452,
+     22,
+     376,
+     212
+    ],
+    [
+     "c2",
+     848,
+     22,
+     376,
+     212
+    ],
+    [
+     "c3",
+     56,
+     254,
+     376,
+     212
+    ],
+    [
+     "c4",
+     452,
+     254,
+     376,
+     212
+    ],
+    [
+     "c5",
+     848,
+     254,
+     376,
+     212
+    ],
+    [
+     "c6",
+     56,
+     486,
+     376,
+     212
+    ],
+    [
+     "c7",
+     452,
+     486,
+     376,
+     212
+    ],
+    [
+     "c8",
+     848,
+     486,
+     376,
+     212
+    ]
+   ]
+  },
+  {
+   "name": "spotlight, 1 cameras",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "spotlight"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     0,
+     0,
+     1280,
+     720
+    ]
+   ]
+  },
+  {
+   "name": "spotlight, 2 cameras",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "spotlight"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     20,
+     94,
+     948,
+     532
+    ],
+    [
+     "c1",
+     988,
+     284,
+     272,
+     152
+    ]
+   ]
+  },
+  {
+   "name": "spotlight, 3 cameras",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "spotlight"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     20,
+     94,
+     948,
+     532
+    ],
+    [
+     "c1",
+     988,
+     198,
+     272,
+     152
+    ],
+    [
+     "c2",
+     988,
+     370,
+     272,
+     152
+    ]
+   ]
+  },
+  {
+   "name": "spotlight, 5 cameras",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "spotlight"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c3",
+     "owner": "u3",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c4",
+     "owner": "u4",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     20,
+     94,
+     948,
+     532
+    ],
+    [
+     "c1",
+     988,
+     26,
+     272,
+     152
+    ],
+    [
+     "c2",
+     988,
+     198,
+     272,
+     152
+    ],
+    [
+     "c3",
+     988,
+     370,
+     272,
+     152
+    ],
+    [
+     "c4",
+     988,
+     542,
+     272,
+     152
+    ]
+   ]
+  },
+  {
+   "name": "spotlight skips screens, host first",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "spotlight"
+   },
+   "videos": [
+    {
+     "id": "g1",
+     "owner": "guest1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "h",
+     "owner": "host",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "hs",
+     "owner": "host",
+     "screen": true,
+     "host": true
+    },
+    {
+     "id": "g2",
+     "owner": "guest2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g3",
+     "owner": "guest3",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g4",
+     "owner": "guest4",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g5",
+     "owner": "guest5",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "h",
+     20,
+     94,
+     948,
+     532
+    ],
+    [
+     "g1",
+     988,
+     26,
+     272,
+     152
+    ],
+    [
+     "g2",
+     988,
+     198,
+     272,
+     152
+    ],
+    [
+     "g3",
+     988,
+     370,
+     272,
+     152
+    ],
+    [
+     "g4",
+     988,
+     542,
+     272,
+     152
+    ]
+   ]
+  },
+  {
+   "name": "spotlight focus",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "spotlight",
+    "focus": "guest2"
+   },
+   "videos": [
+    {
+     "id": "g1",
+     "owner": "guest1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "h",
+     "owner": "host",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "hs",
+     "owner": "host",
+     "screen": true,
+     "host": true
+    },
+    {
+     "id": "g2",
+     "owner": "guest2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g3",
+     "owner": "guest3",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g4",
+     "owner": "guest4",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g5",
+     "owner": "guest5",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "g2",
+     20,
+     94,
+     948,
+     532
+    ],
+    [
+     "g1",
+     988,
+     26,
+     272,
+     152
+    ],
+    [
+     "h",
+     988,
+     198,
+     272,
+     152
+    ],
+    [
+     "g3",
+     988,
+     370,
+     272,
+     152
+    ],
+    [
+     "g4",
+     988,
+     542,
+     272,
+     152
+    ]
+   ]
+  },
+  {
+   "name": "spotlight focus without a camera falls back",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "spotlight",
+    "focus": "nobody"
+   },
+   "videos": [
+    {
+     "id": "g1",
+     "owner": "guest1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "h",
+     "owner": "host",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "hs",
+     "owner": "host",
+     "screen": true,
+     "host": true
+    }
+   ],
+   "tiles": [
+    [
+     "h",
+     20,
+     94,
+     948,
+     532
+    ],
+    [
+     "g1",
+     988,
+     284,
+     272,
+     152
+    ]
+   ]
+  },
+  {
+   "name": "spotlight of a screen only",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "spotlight"
+   },
+   "videos": [
+    {
+     "id": "s",
+     "owner": "x",
+     "screen": true,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "s",
+     0,
+     0,
+     1280,
+     720
+    ]
+   ]
+  },
+  {
+   "name": "presentation, presenter first",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "screen"
+   },
+   "videos": [
+    {
+     "id": "g1",
+     "owner": "guest1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "h",
+     "owner": "host",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "hs",
+     "owner": "host",
+     "screen": true,
+     "host": true
+    },
+    {
+     "id": "g2",
+     "owner": "guest2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g3",
+     "owner": "guest3",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g4",
+     "owner": "guest4",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g5",
+     "owner": "guest5",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "hs",
+     20,
+     94,
+     948,
+     532
+    ],
+    [
+     "h",
+     988,
+     26,
+     272,
+     152
+    ],
+    [
+     "g1",
+     988,
+     198,
+     272,
+     152
+    ],
+    [
+     "g2",
+     988,
+     370,
+     272,
+     152
+    ],
+    [
+     "g3",
+     988,
+     542,
+     272,
+     152
+    ]
+   ]
+  },
+  {
+   "name": "presentation by a guest",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "screen"
+   },
+   "videos": [
+    {
+     "id": "h",
+     "owner": "host",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "g",
+     "owner": "guest",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "gs",
+     "owner": "guest",
+     "screen": true,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "gs",
+     20,
+     94,
+     948,
+     532
+    ],
+    [
+     "g",
+     988,
+     198,
+     272,
+     152
+    ],
+    [
+     "h",
+     988,
+     370,
+     272,
+     152
+    ]
+   ]
+  },
+  {
+   "name": "presentation without a screen is spotlight",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "screen"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     20,
+     94,
+     948,
+     532
+    ],
+    [
+     "c1",
+     988,
+     198,
+     272,
+     152
+    ],
+    [
+     "c2",
+     988,
+     370,
+     272,
+     152
+    ]
+   ]
+  },
+  {
+   "name": "presentation, screen alone",
+   "canvas": [
+    1280,
+    720
+   ],
+   "scene": {
+    "layout": "screen"
+   },
+   "videos": [
+    {
+     "id": "s",
+     "owner": "x",
+     "screen": true,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "s",
+     0,
+     0,
+     1280,
+     720
+    ]
+   ]
+  },
+  {
+   "name": "grid of 0",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [],
+   "tiles": []
+  },
+  {
+   "name": "grid of 1",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     0,
+     0,
+     720,
+     1280
+    ]
+   ]
+  },
+  {
+   "name": "grid of 2",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     20,
+     346,
+     330,
+     586
+    ],
+    [
+     "c1",
+     370,
+     346,
+     330,
+     586
+    ]
+   ]
+  },
+  {
+   "name": "grid of 3",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     20,
+     44,
+     330,
+     586
+    ],
+    [
+     "c1",
+     370,
+     44,
+     330,
+     586
+    ],
+    [
+     "c2",
+     194,
+     650,
+     330,
+     586
+    ]
+   ]
+  },
+  {
+   "name": "grid of 4",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c3",
+     "owner": "u3",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     20,
+     44,
+     330,
+     586
+    ],
+    [
+     "c1",
+     370,
+     44,
+     330,
+     586
+    ],
+    [
+     "c2",
+     20,
+     650,
+     330,
+     586
+    ],
+    [
+     "c3",
+     370,
+     650,
+     330,
+     586
+    ]
+   ]
+  },
+  {
+   "name": "grid of 5",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c3",
+     "owner": "u3",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c4",
+     "owner": "u4",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     22,
+     254,
+     212,
+     376
+    ],
+    [
+     "c1",
+     254,
+     254,
+     212,
+     376
+    ],
+    [
+     "c2",
+     486,
+     254,
+     212,
+     376
+    ],
+    [
+     "c3",
+     138,
+     650,
+     212,
+     376
+    ],
+    [
+     "c4",
+     370,
+     650,
+     212,
+     376
+    ]
+   ]
+  },
+  {
+   "name": "grid of 9",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c3",
+     "owner": "u3",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c4",
+     "owner": "u4",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c5",
+     "owner": "u5",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c6",
+     "owner": "u6",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c7",
+     "owner": "u7",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c8",
+     "owner": "u8",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     22,
+     56,
+     212,
+     376
+    ],
+    [
+     "c1",
+     254,
+     56,
+     212,
+     376
+    ],
+    [
+     "c2",
+     486,
+     56,
+     212,
+     376
+    ],
+    [
+     "c3",
+     22,
+     452,
+     212,
+     376
+    ],
+    [
+     "c4",
+     254,
+     452,
+     212,
+     376
+    ],
+    [
+     "c5",
+     486,
+     452,
+     212,
+     376
+    ],
+    [
+     "c6",
+     22,
+     848,
+     212,
+     376
+    ],
+    [
+     "c7",
+     254,
+     848,
+     212,
+     376
+    ],
+    [
+     "c8",
+     486,
+     848,
+     212,
+     376
+    ]
+   ]
+  },
+  {
+   "name": "grid of 10",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "grid"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c3",
+     "owner": "u3",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c4",
+     "owner": "u4",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c5",
+     "owner": "u5",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c6",
+     "owner": "u6",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c7",
+     "owner": "u7",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c8",
+     "owner": "u8",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c9",
+     "owner": "u9",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     22,
+     56,
+     212,
+     376
+    ],
+    [
+     "c1",
+     254,
+     56,
+     212,
+     376
+    ],
+    [
+     "c2",
+     486,
+     56,
+     212,
+     376
+    ],
+    [
+     "c3",
+     22,
+     452,
+     212,
+     376
+    ],
+    [
+     "c4",
+     254,
+     452,
+     212,
+     376
+    ],
+    [
+     "c5",
+     486,
+     452,
+     212,
+     376
+    ],
+    [
+     "c6",
+     22,
+     848,
+     212,
+     376
+    ],
+    [
+     "c7",
+     254,
+     848,
+     212,
+     376
+    ],
+    [
+     "c8",
+     486,
+     848,
+     212,
+     376
+    ]
+   ]
+  },
+  {
+   "name": "spotlight, 1 cameras",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "spotlight"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     0,
+     0,
+     720,
+     1280
+    ]
+   ]
+  },
+  {
+   "name": "spotlight, 2 cameras",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "spotlight"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     94,
+     20,
+     532,
+     948
+    ],
+    [
+     "c1",
+     284,
+     988,
+     152,
+     272
+    ]
+   ]
+  },
+  {
+   "name": "spotlight, 3 cameras",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "spotlight"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     94,
+     20,
+     532,
+     948
+    ],
+    [
+     "c1",
+     198,
+     988,
+     152,
+     272
+    ],
+    [
+     "c2",
+     370,
+     988,
+     152,
+     272
+    ]
+   ]
+  },
+  {
+   "name": "spotlight, 5 cameras",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "spotlight"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c3",
+     "owner": "u3",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c4",
+     "owner": "u4",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     94,
+     20,
+     532,
+     948
+    ],
+    [
+     "c1",
+     26,
+     988,
+     152,
+     272
+    ],
+    [
+     "c2",
+     198,
+     988,
+     152,
+     272
+    ],
+    [
+     "c3",
+     370,
+     988,
+     152,
+     272
+    ],
+    [
+     "c4",
+     542,
+     988,
+     152,
+     272
+    ]
+   ]
+  },
+  {
+   "name": "spotlight skips screens, host first",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "spotlight"
+   },
+   "videos": [
+    {
+     "id": "g1",
+     "owner": "guest1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "h",
+     "owner": "host",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "hs",
+     "owner": "host",
+     "screen": true,
+     "host": true
+    },
+    {
+     "id": "g2",
+     "owner": "guest2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g3",
+     "owner": "guest3",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g4",
+     "owner": "guest4",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g5",
+     "owner": "guest5",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "h",
+     94,
+     20,
+     532,
+     948
+    ],
+    [
+     "g1",
+     26,
+     988,
+     152,
+     272
+    ],
+    [
+     "g2",
+     198,
+     988,
+     152,
+     272
+    ],
+    [
+     "g3",
+     370,
+     988,
+     152,
+     272
+    ],
+    [
+     "g4",
+     542,
+     988,
+     152,
+     272
+    ]
+   ]
+  },
+  {
+   "name": "spotlight focus",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "spotlight",
+    "focus": "guest2"
+   },
+   "videos": [
+    {
+     "id": "g1",
+     "owner": "guest1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "h",
+     "owner": "host",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "hs",
+     "owner": "host",
+     "screen": true,
+     "host": true
+    },
+    {
+     "id": "g2",
+     "owner": "guest2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g3",
+     "owner": "guest3",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g4",
+     "owner": "guest4",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g5",
+     "owner": "guest5",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "g2",
+     94,
+     20,
+     532,
+     948
+    ],
+    [
+     "g1",
+     26,
+     988,
+     152,
+     272
+    ],
+    [
+     "h",
+     198,
+     988,
+     152,
+     272
+    ],
+    [
+     "g3",
+     370,
+     988,
+     152,
+     272
+    ],
+    [
+     "g4",
+     542,
+     988,
+     152,
+     272
+    ]
+   ]
+  },
+  {
+   "name": "spotlight focus without a camera falls back",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "spotlight",
+    "focus": "nobody"
+   },
+   "videos": [
+    {
+     "id": "g1",
+     "owner": "guest1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "h",
+     "owner": "host",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "hs",
+     "owner": "host",
+     "screen": true,
+     "host": true
+    }
+   ],
+   "tiles": [
+    [
+     "h",
+     94,
+     20,
+     532,
+     948
+    ],
+    [
+     "g1",
+     284,
+     988,
+     152,
+     272
+    ]
+   ]
+  },
+  {
+   "name": "spotlight of a screen only",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "spotlight"
+   },
+   "videos": [
+    {
+     "id": "s",
+     "owner": "x",
+     "screen": true,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "s",
+     0,
+     0,
+     720,
+     1280
+    ]
+   ]
+  },
+  {
+   "name": "presentation, presenter first",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "screen"
+   },
+   "videos": [
+    {
+     "id": "g1",
+     "owner": "guest1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "h",
+     "owner": "host",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "hs",
+     "owner": "host",
+     "screen": true,
+     "host": true
+    },
+    {
+     "id": "g2",
+     "owner": "guest2",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g3",
+     "owner": "guest3",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g4",
+     "owner": "guest4",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "g5",
+     "owner": "guest5",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "hs",
+     94,
+     20,
+     532,
+     948
+    ],
+    [
+     "h",
+     26,
+     988,
+     152,
+     272
+    ],
+    [
+     "g1",
+     198,
+     988,
+     152,
+     272
+    ],
+    [
+     "g2",
+     370,
+     988,
+     152,
+     272
+    ],
+    [
+     "g3",
+     542,
+     988,
+     152,
+     272
+    ]
+   ]
+  },
+  {
+   "name": "presentation by a guest",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "screen"
+   },
+   "videos": [
+    {
+     "id": "h",
+     "owner": "host",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "g",
+     "owner": "guest",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "gs",
+     "owner": "guest",
+     "screen": true,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "gs",
+     94,
+     20,
+     532,
+     948
+    ],
+    [
+     "g",
+     198,
+     988,
+     152,
+     272
+    ],
+    [
+     "h",
+     370,
+     988,
+     152,
+     272
+    ]
+   ]
+  },
+  {
+   "name": "presentation without a screen is spotlight",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "screen"
+   },
+   "videos": [
+    {
+     "id": "c0",
+     "owner": "u0",
+     "screen": false,
+     "host": true
+    },
+    {
+     "id": "c1",
+     "owner": "u1",
+     "screen": false,
+     "host": false
+    },
+    {
+     "id": "c2",
+     "owner": "u2",
+     "screen": false,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "c0",
+     94,
+     20,
+     532,
+     948
+    ],
+    [
+     "c1",
+     198,
+     988,
+     152,
+     272
+    ],
+    [
+     "c2",
+     370,
+     988,
+     152,
+     272
+    ]
+   ]
+  },
+  {
+   "name": "presentation, screen alone",
+   "canvas": [
+    720,
+    1280
+   ],
+   "scene": {
+    "layout": "screen"
+   },
+   "videos": [
+    {
+     "id": "s",
+     "owner": "x",
+     "screen": true,
+     "host": false
+    }
+   ],
+   "tiles": [
+    [
+     "s",
+     0,
+     0,
+     720,
+     1280
+    ]
+   ]
+  }
+ ]
+}

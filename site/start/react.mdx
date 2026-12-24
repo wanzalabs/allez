@@ -1,0 +1,212 @@
+---
+title: "React quickstart"
+description: "A live page with hooks and components."
+---
+
+`@allez/react` adds hooks and components on top of the [web SDK](/start/web). It works with React 18 and newer.
+
+**Before you start:** [run a server](/start/run-a-server) and keep its terminal open. You also need Node.js and pnpm.
+
+## 1. Build the packages
+
+The packages aren't on npm yet, so build both from the repository:
+
+```bash
+cd allez/web
+pnpm install
+pnpm --filter @allez/client --filter @allez/react build
+pnpm --filter @allez/client exec pnpm pack --pack-destination ../..
+pnpm --filter @allez/react exec pnpm pack --pack-destination ../..
+```
+
+This makes two `.tgz` files in `allez/web`.
+
+## 2. Make a project
+
+Next to the `allez` folder, make a folder called `my-live` with these files:
+
+```json package.json
+{
+  "name": "my-live",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@allez/client": "file:../allez/web/allez-client-0.1.0.tgz",
+    "@allez/react": "file:../allez/web/allez-react-0.1.0.tgz",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "~5.9",
+    "vite": "^7"
+  },
+  "pnpm": {
+    "overrides": {
+      "@allez/client": "file:../allez/web/allez-client-0.1.0.tgz"
+    }
+  }
+}
+```
+
+```json tsconfig.json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true
+  }
+}
+```
+
+```html index.html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>My live</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>
+```
+
+The `overrides` part is needed only while the packages aren't on npm. It tells pnpm where the React package finds the client.
+
+If you already have a React app, add the two packages and the override to it instead.
+
+## 3. Write the app
+
+```tsx main.tsx
+import { useState } from "react";
+import { createRoot } from "react-dom/client";
+import { captureCamera, captureMicrophone } from "@allez/client";
+import {
+  RoomAudio,
+  RoomProvider,
+  useConnect,
+  useConnectionState,
+  useLocalTracks,
+  useParticipants,
+  useRemoteTracks,
+  useRoom,
+  useSelf,
+  VideoTrack,
+} from "@allez/react";
+
+function Stage() {
+  const room = useRoom();
+  const self = useSelf();
+  const state = useConnectionState();
+  const people = useParticipants();
+  const mine = useLocalTracks().filter((t) => t.kind === "video");
+  const theirs = useRemoteTracks().filter((t) => t.kind === "video");
+
+  async function goLive() {
+    await room.publish(await captureCamera());
+    await room.publish(await captureMicrophone());
+  }
+
+  return (
+    <main>
+      <p>
+        {state}, {people.length} in the room
+      </p>
+      {self?.role === "host" && mine.length === 0 && (
+        <button onClick={() => void goLive()}>Go live</button>
+      )}
+      {mine.map((t) => (
+        <VideoTrack key={t.trackId} track={t} mirror width={480} />
+      ))}
+      {theirs.map((t) => (
+        <VideoTrack key={t.trackId} track={t} width={480} />
+      ))}
+      <RoomAudio />
+    </main>
+  );
+}
+
+function Live({ token }: { token: string }) {
+  const { room, error } = useConnect({ url: "ws://localhost:7880/v0/ws", token });
+  if (error) return <p>{error.message}</p>;
+  if (!room) return null;
+  return (
+    <RoomProvider room={room}>
+      <Stage />
+    </RoomProvider>
+  );
+}
+
+function App() {
+  const [draft, setDraft] = useState("");
+  const [token, setToken] = useState("");
+  if (token) return <Live token={token} />;
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        setToken(draft.trim());
+      }}
+    >
+      <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Paste a token" />
+      <button>Join</button>
+    </form>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(<App />);
+```
+
+What each part does:
+
+- **`useConnect`** joins the room while the component is on the page, and leaves when it goes away.
+- **`VideoTrack`** takes the usual `<video>` props too.
+- **`RoomAudio`** plays everyone's sound. Put one in the room.
+
+## 4. Try it
+
+```bash
+pnpm install
+pnpm exec vite
+```
+
+1. Open the address that Vite prints, paste the **host** token and press **Join**. Then press **Go live** and allow the camera and microphone.
+2. Open the same address in a second window and join with the **viewer** token.
+
+The second window plays the host's video.
+
+## Change the room
+
+`useConnect` reads its options when it connects. To move to another room, give it a second argument that changes with the room:
+
+```tsx
+import { RoomProvider, useConnect } from "@allez/react";
+
+function Lesson({ roomId }: { roomId: string }) {
+  const { room } = useConnect(
+    {
+      url: "wss://live.example.com/v0/ws",
+      token: async () => {
+        const response = await fetch(`/api/live-token?room=${encodeURIComponent(roomId)}`, { method: "POST" });
+        if (!response.ok) throw new Error("no token");
+        return response.text();
+      },
+    },
+    roomId,
+  );
+  return room ? <RoomProvider room={room}>{/* your room */}</RoomProvider> : null;
+}
+```
+
+The SDK calls `token` again before the current one runs out, so people stay connected.
+
+<Note>
+  The hooks use browser features. In a framework that also renders on the server, such as Next.js, put them in a client component.
+</Note>

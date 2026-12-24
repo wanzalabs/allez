@@ -1,0 +1,266 @@
+---
+title: "Camera, microphone and screen"
+description: "Send, mute, switch devices, and choose what you receive."
+---
+
+## Send a camera and microphone
+
+<CodeGroup>
+
+```ts Web
+import { captureCamera, captureMicrophone } from "@allez/client";
+
+const camera = await room.publish(await captureCamera());
+const microphone = await room.publish(await captureMicrophone());
+```
+
+```dart Flutter
+await room.local.publishCamera();
+await room.local.publishMicrophone();
+```
+
+</CodeGroup>
+
+The defaults are 1280×720 at 30 frames per second, with echo cancellation and noise suppression on the microphone (web). For a portrait picture on the web, use `captureCamera({ orientation: "portrait" })`. In Flutter the picture follows how the phone is held, and viewers' layouts follow it.
+
+On the web, `publish` takes any `MediaStreamTrack`, so you can also send a canvas or a file. It returns a `LocalTrack`, which stays published when the connection drops and comes back.
+
+## Preview before joining
+
+In Flutter, `LivePreview` opens the camera and microphone without sending them, so people can check their picture and sound first. Publishing it doesn't open them again.
+
+```dart
+final preview = await LivePreview.open();
+
+// In your widget:
+ValueListenableBuilder(
+  valueListenable: preview.camera,
+  builder: (context, stream, _) => stream == null
+      ? const Text('Camera off')
+      : LiveVideoView(stream, mirror: preview.cameraFacesFront),
+);
+ValueListenableBuilder(
+  valueListenable: preview.microphoneLevel,
+  builder: (context, level, _) => LinearProgressIndicator(value: level),
+);
+
+// When they join:
+final room = await LiveRoom.connect(url: url, tokenProvider: fetchToken);
+await room.local.publishPreview(preview);
+```
+
+If they go back instead, call `preview.dispose()`.
+
+If someone refuses the camera or microphone, `open` throws a `MediaDeviceException` with `denied` set to true. To go on without a camera, use `LivePreview.open(camera: false)`.
+
+On the web, show the track from `captureCamera()` in a `<video>` element, and publish it when they join.
+
+## Mute
+
+Muting keeps the track and sends nothing. Others see it as paused.
+
+<CodeGroup>
+
+```ts Web
+await microphone.mute();
+await microphone.unmute();
+```
+
+```dart Flutter
+await room.local.setMicrophoneEnabled(enabled: false);
+await room.local.setCameraEnabled(enabled: false);
+```
+
+</CodeGroup>
+
+To stop for good, use `track.stop()` on the web, and `stopCamera()` or `stopMicrophone()` in Flutter. On the web, the camera light stays on until you also stop the browser's track:
+
+```ts
+await camera.stop();
+camera.mediaTrack.stop();
+```
+
+If a moderator muted someone, turning the microphone back on fails with the reason `muted_by_moderator`. See [Moderation](/guides/moderation).
+
+## Switch devices
+
+Viewers keep the same track. On the web, capture the other device and replace the track.
+
+<CodeGroup>
+
+```ts Web
+import { captureMicrophone, listDevices } from "@allez/client";
+
+const { microphones } = await listDevices();
+const next = microphones[1];
+if (next) {
+  const old = microphone.mediaTrack;
+  await microphone.replace(await captureMicrophone({ deviceId: next.deviceId }));
+  old.stop();
+}
+```
+
+```dart Flutter
+await room.local.switchCamera(); // front to back, or back to front
+
+final microphones = await LiveDevices.microphones();
+await room.local.selectMicrophone(microphones.last);
+```
+
+</CodeGroup>
+
+On the web, device names are empty until the person has allowed a camera or a microphone. On iOS, headsets are listed once the microphone is open.
+
+In Flutter, `switchCamera` also takes one of `LiveDevices.cameras()`. If the new camera doesn't open, the old one goes on and the call throws. `LiveDevices.changes` tells you when something is connected or disconnected.
+
+To play sound on another speaker, use `setSpeaker(element, deviceId)`. It returns `false` in browsers that can't do it.
+
+## Share a screen
+
+```ts
+import { captureScreen } from "@allez/client";
+
+const screen = await captureScreen({ audio: true });
+const shared = await room.publish(screen.video, { source: "screen" });
+if (screen.audio) await room.publish(screen.audio, { source: "screen" });
+
+// The person pressed "Stop sharing" in the browser.
+screen.video.addEventListener("ended", () => void shared.stop());
+```
+
+- Say `source: "screen"`. Without it, the server takes the video for a camera.
+- A screen is sent in one size, at up to 15 frames per second.
+- The browser decides whether there is sound.
+
+<Note>
+  The Flutter SDK shows screens that others share, but can't share one itself.
+</Note>
+
+## Show others
+
+By default you receive everything that others send.
+
+<CodeGroup>
+
+```ts Web
+room.on("track", (track) => {
+  const element = document.createElement(track.kind);
+  element.autoplay = true;
+  document.body.append(element);
+  track.attach(element);
+});
+```
+
+```tsx React
+import { RoomAudio, useRemoteTracks, VideoTrack } from "@allez/react";
+
+function Cameras() {
+  const cameras = useRemoteTracks().filter((t) => t.source === "camera");
+  return (
+    <>
+      {cameras.map((track) => (
+        <VideoTrack key={track.trackId} track={track} style={{ width: 320 }} />
+      ))}
+      <RoomAudio />
+    </>
+  );
+}
+```
+
+```dart Flutter
+Widget build(BuildContext context) => LiveGrid(room: room);
+```
+
+</CodeGroup>
+
+In Flutter, sound plays by itself. In React, put one `RoomAudio` in the tree. For ready-made arrangements, see [Layouts](/guides/layouts).
+
+## Quality
+
+A camera is sent in three sizes, called layers. For a 720p camera:
+
+| Layer | Size | Up to |
+|---|---|---|
+| `r0` | 320×180 | 150 kbps, 15 fps |
+| `r1` | 640×360 | 500 kbps |
+| `r2` | 1280×720 | 2 Mbps |
+
+The bitrates are those of the web SDK. The server picks a layer for each viewer, from how big the video is on their screen and how fast their network is. A video that isn't visible isn't sent. `attach`, `VideoTrack` and the Flutter widgets report size and visibility for you.
+
+You can set limits of your own:
+
+<CodeGroup>
+
+```ts Web
+await track.setMaxLayer("r1"); // never more than the middle size
+await track.setPriority("high"); // keep this one when the network is slow
+await room.setDataSaver(2); // for everything you receive
+```
+
+```dart Flutter
+await room.layers.setMax(trackId, LiveLayer.r1);
+await room.layers.setPriority(trackId, LivePriority.high);
+await room.quality.setDataSaver(LiveLevel.l2);
+```
+
+</CodeGroup>
+
+[Reconnects and connection quality](/guides/connection) explains the levels.
+
+## Receive only some
+
+Turn automatic receiving off and ask for tracks one by one:
+
+<CodeGroup>
+
+```ts Web
+const quiet = new Room({ url, token, autoSubscribe: false });
+await quiet.connect();
+
+for (const track of quiet.tracks.values()) {
+  if (track.kind === "audio") await quiet.subscribe(track.track_id);
+}
+```
+
+```dart Flutter
+final quiet = await LiveRoom.connect(
+  url: url,
+  tokenProvider: fetchToken,
+  options: const RoomOptions(autoSubscribe: false),
+);
+for (final track in quiet.state.value.tracks.values) {
+  if (track.kind == LiveTrackKind.audio) await quiet.subscribe(track.id);
+}
+```
+
+</CodeGroup>
+
+People who start later don't come by themselves either: listen for `track.published` (web) or `TrackPublished` (Flutter).
+
+## Who is talking
+
+The server listens to the published microphones and says who speaks.
+
+<CodeGroup>
+
+```ts Web
+room.on("speakers", ({ dominant, speaking }) => {
+  console.log("has the floor:", dominant, "speaking now:", [...speaking]);
+});
+```
+
+```tsx React
+import { useIsSpeaking } from "@allez/react";
+
+function Name({ userId, name }: { userId: string; name: string }) {
+  return <span style={{ fontWeight: useIsSpeaking(userId) ? 700 : 400 }}>{name}</span>;
+}
+```
+
+```dart Flutter
+room.speakers.addListener(() => print(room.speakers.value.dominant));
+```
+
+</CodeGroup>
+
+`dominant` stays set through pauses. It changes only when someone else takes over.

@@ -1,0 +1,45 @@
+{
+  "name": "@allez/react",
+  "version": "0.1.0",
+  "description": "React hooks and components for Allez.",
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/wanzalabs/allez.git", "directory": "web/packages/react" },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "dependencies": {
+    "@allez/client": "workspace:*"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/ws": "^8",
+    "esbuild": "^0.25",
+    "jsdom": "^26",
+    "react": "^19",
+    "react-dom": "^19",
+    "typescript": "~5.9",
+    "vitest": "^3",
+    "ws": "^8"
+  }
+}

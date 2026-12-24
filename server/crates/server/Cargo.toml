@@ -1,0 +1,43 @@
+[package]
+name = "allez-server"
+description = "Allez server binary: HTTP + WebSocket edge, config, telemetry"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "allez"
+path = "src/main.rs"
+
+[dependencies]
+allez-engine.workspace = true
+allez-media = { workspace = true, features = ["mediasoup"] }
+allez-auth.workspace = true
+allez-domain.workspace = true
+allez-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+clap = { version = "4", features = ["derive"] }
+ring = "0.17"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+# Keys from a console's database.
+tokio-postgres = "0.7"
+tokio-postgres-rustls = "0.14"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+base64 = "0.22"
+regex = "1"
+uuid = { version = "1", features = ["v4"] }
+axum.workspace = true
+futures-util.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+
+[lints]
+workspace = true

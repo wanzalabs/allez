@@ -1,0 +1,126 @@
+[
+ {
+  "name": "wrong version",
+  "expect": "invalid",
+  "envelope": {
+   "v": 1,
+   "t": "ping",
+   "id": "c-1",
+   "ts": 1765980000000,
+   "d": {
+    "t0": 1765980000000
+   }
+  }
+ },
+ {
+  "name": "unknown field in join",
+  "expect": "invalid",
+  "envelope": {
+   "v": 0,
+   "t": "room.join",
+   "ts": 1765980000000,
+   "d": {
+    "token": "eyJhbGciOiJIUzI1NiJ9.e30.sig",
+    "device_id": "d-1",
+    "client": {
+     "sdk": "flutter",
+     "sdk_version": "0.1.0",
+     "platform": "ios"
+    },
+    "role": "host"
+   },
+   "id": "c-1"
+  }
+ },
+ {
+  "name": "unknown sdk not allowed",
+  "expect": "invalid",
+  "envelope": {
+   "v": 0,
+   "t": "room.join",
+   "ts": 1765980000000,
+   "d": {
+    "token": "eyJhbGciOiJIUzI1NiJ9.e30.sig",
+    "device_id": "d-1",
+    "client": {
+     "sdk": "unity",
+     "sdk_version": "0.1.0",
+     "platform": "ios"
+    }
+   },
+   "id": "c-1"
+  }
+ },
+ {
+  "name": "bad capability",
+  "expect": "invalid",
+  "def": "Capabilities",
+  "value": [
+   "publish:everything"
+  ]
+ },
+ {
+  "name": "bad topic name",
+  "expect": "invalid",
+  "envelope": {
+   "v": 0,
+   "t": "data.open",
+   "ts": 1765980000000,
+   "d": {
+    "topic": "Heart Rate",
+    "transport_id": "tr-1"
+   },
+   "id": "c-2"
+  }
+ },
+ {
+  "name": "chat too long",
+  "expect": "invalid",
+  "envelope": {
+   "v": 0,
+   "t": "chat.send",
+   "ts": 1765980000000,
+   "d": {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "client_msg_id": "cm-1"
+   },
+   "id": "c-3"
+  }
+ },
+ {
+  "name": "set_preference without a preference",
+  "expect": "invalid",
+  "envelope": {
+   "v": 0,
+   "t": "media.set_preference",
+   "ts": 1765980000000,
+   "d": {
+    "consumer_id": "co-1"
+   },
+   "id": "c-4"
+  }
+ },
+ {
+  "name": "unknown type",
+  "expect": "invalid",
+  "envelope": {
+   "v": 0,
+   "t": "room.explode",
+   "ts": 1765980000000,
+   "d": {},
+   "id": "c-5"
+  }
+ },
+ {
+  "name": "bad aggregate",
+  "expect": "invalid",
+  "def": "DataAggregate",
+  "value": "median:bpm"
+ },
+ {
+  "name": "bool is not integer",
+  "expect": "invalid",
+  "def": "Rev",
+  "value": true
+ }
+]

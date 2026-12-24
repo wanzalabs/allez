@@ -1,0 +1,484 @@
+{
+ "version": 0,
+ "replies": {
+  "ok": "Payload is the request's `result` schema.",
+  "pong": "Reply to ping; payload PongResult.",
+  "error": "ErrorPayload"
+ },
+ "messages": [
+  {
+   "t": "room.join",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "RoomJoinRequest",
+   "result": "RoomJoinResult"
+  },
+  {
+   "t": "room.leave",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "Empty",
+   "result": "Empty"
+  },
+  {
+   "t": "auth.renew",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "AuthRenewRequest",
+   "result": "AuthRenewResult"
+  },
+  {
+   "t": "ping",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "PingRequest",
+   "result": "PongResult"
+  },
+  {
+   "t": "participant.update",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "ParticipantUpdateRequest",
+   "result": "Empty"
+  },
+  {
+   "t": "state.set",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "StateSetRequest",
+   "result": "StateWriteResult"
+  },
+  {
+   "t": "state.delete",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "StateDeleteRequest",
+   "result": "StateWriteResult"
+  },
+  {
+   "t": "role.set",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "RoleSetRequest",
+   "result": "Empty"
+  },
+  {
+   "t": "invite.create",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "InviteCreateRequest",
+   "result": "InviteResult"
+  },
+  {
+   "t": "invite.respond",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "InviteRespondRequest",
+   "result": "InviteResult"
+  },
+  {
+   "t": "invite.cancel",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "InviteCancelRequest",
+   "result": "InviteResult"
+  },
+  {
+   "t": "participant.kick",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "ParticipantKickRequest",
+   "result": "Empty"
+  },
+  {
+   "t": "media.mute",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "MediaMuteRequest",
+   "result": "Empty"
+  },
+  {
+   "t": "media.mute_all",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "MediaMuteAllRequest",
+   "result": "Empty"
+  },
+  {
+   "t": "media.ask_unmute",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "MediaAskUnmuteRequest",
+   "result": "Empty"
+  },
+  {
+   "t": "room.end",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "Empty",
+   "result": "Empty"
+  },
+  {
+   "t": "media.capabilities",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "Empty",
+   "result": "MediaCapabilitiesResult"
+  },
+  {
+   "t": "media.device",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "MediaDeviceRequest",
+   "result": "Empty"
+  },
+  {
+   "t": "transport.create",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "TransportCreateRequest",
+   "result": "TransportCreateResult"
+  },
+  {
+   "t": "transport.connect",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "TransportConnectRequest",
+   "result": "Empty"
+  },
+  {
+   "t": "transport.restart_ice",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "TransportRef",
+   "result": "TransportRestartIceResult"
+  },
+  {
+   "t": "media.produce",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "MediaProduceRequest",
+   "result": "TrackRef"
+  },
+  {
+   "t": "media.pause",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "TrackRef",
+   "result": "Empty"
+  },
+  {
+   "t": "media.resume",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "TrackRef",
+   "result": "Empty"
+  },
+  {
+   "t": "media.unpublish",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "TrackRef",
+   "result": "Empty"
+  },
+  {
+   "t": "media.set_orientation",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "MediaSetOrientationRequest",
+   "result": "Empty"
+  },
+  {
+   "t": "media.subscribe",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "MediaSubscribeRequest",
+   "result": "MediaSubscribeResult"
+  },
+  {
+   "t": "media.consumer_resume",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "ConsumerRef",
+   "result": "Empty"
+  },
+  {
+   "t": "media.unsubscribe",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "ConsumerRef",
+   "result": "Empty"
+  },
+  {
+   "t": "media.set_visibility",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "MediaSetVisibilityRequest",
+   "result": "Empty"
+  },
+  {
+   "t": "media.set_preference",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "MediaSetPreferenceRequest",
+   "result": "Empty"
+  },
+  {
+   "t": "media.set_data_saver",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "MediaSetDataSaverRequest",
+   "result": "Empty"
+  },
+  {
+   "t": "stats.report",
+   "dir": "c2s",
+   "kind": "event",
+   "payload": "StatsReport"
+  },
+  {
+   "t": "data.open",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "DataOpenRequest",
+   "result": "DataOpenResult"
+  },
+  {
+   "t": "data.subscribe",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "DataSubscribeRequest",
+   "result": "DataSubscribeResult"
+  },
+  {
+   "t": "data.send",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "DataSendRequest",
+   "result": "Empty"
+  },
+  {
+   "t": "data.close",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "DataTopicRef",
+   "result": "Empty"
+  },
+  {
+   "t": "data.unsubscribe",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "DataTopicRef",
+   "result": "Empty"
+  },
+  {
+   "t": "chat.send",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "ChatSendRequest",
+   "result": "ChatSendResult"
+  },
+  {
+   "t": "chat.delete",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "ChatMessageRef",
+   "result": "Empty"
+  },
+  {
+   "t": "chat.clear",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "Empty",
+   "result": "Empty"
+  },
+  {
+   "t": "chat.history",
+   "dir": "c2s",
+   "kind": "request",
+   "payload": "ChatHistoryRequest",
+   "result": "ChatHistoryResult"
+  },
+  {
+   "t": "auth.expiring",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "AuthExpiringEvent"
+  },
+  {
+   "t": "participant.joined",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "ParticipantJoinedEvent"
+  },
+  {
+   "t": "participant.left",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "ParticipantLeftEvent"
+  },
+  {
+   "t": "participant.reconnecting",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "ParticipantRefEvent"
+  },
+  {
+   "t": "participant.reconnected",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "ParticipantRefEvent"
+  },
+  {
+   "t": "participant.updated",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "ParticipantUpdatedEvent"
+  },
+  {
+   "t": "room.counts",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "RoomCountsEvent"
+  },
+  {
+   "t": "room.kicked",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "RoomKickedEvent"
+  },
+  {
+   "t": "room.ended",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "RoomEndedEvent"
+  },
+  {
+   "t": "state.changed",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "StateChangedEvent"
+  },
+  {
+   "t": "role.changed",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "RoleChangedEvent"
+  },
+  {
+   "t": "invite.created",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "InviteCreatedEvent"
+  },
+  {
+   "t": "invite.updated",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "InviteUpdatedEvent"
+  },
+  {
+   "t": "media.muted",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "MediaMutedEvent"
+  },
+  {
+   "t": "media.unmute_allowed",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "MediaUnmuteAllowedEvent"
+  },
+  {
+   "t": "media.unmute_asked",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "MediaUnmuteAskedEvent"
+  },
+  {
+   "t": "transport.state",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "TransportStateEvent"
+  },
+  {
+   "t": "track.published",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "TrackPublishedEvent"
+  },
+  {
+   "t": "track.updated",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "TrackUpdatedEvent"
+  },
+  {
+   "t": "track.unpublished",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "TrackUnpublishedEvent"
+  },
+  {
+   "t": "media.send_layers",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "MediaSendLayersEvent"
+  },
+  {
+   "t": "subscription.layer",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "SubscriptionLayerEvent"
+  },
+  {
+   "t": "subscription.level",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "SubscriptionLevelEvent"
+  },
+  {
+   "t": "room.speakers",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "RoomSpeakersEvent"
+  },
+  {
+   "t": "data.batch",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "DataBatchEvent"
+  },
+  {
+   "t": "chat.message",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "ChatMessageEvent"
+  },
+  {
+   "t": "chat.deleted",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "ChatDeletedEvent"
+  },
+  {
+   "t": "chat.cleared",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "ChatClearedEvent"
+  },
+  {
+   "t": "egress.updated",
+   "dir": "s2c",
+   "kind": "event",
+   "payload": "EgressUpdatedEvent"
+  },
+  {
+   "t": "media.stop",
+   "dir": "s2c",
+   "kind": "command",
+   "payload": "MediaStopCommand",
+   "result": "Empty"
+  }
+ ]
+}

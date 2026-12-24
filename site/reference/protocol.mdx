@@ -1,0 +1,171 @@
+---
+title: "Protocol"
+description: "How an app and the server talk, for building your own SDK."
+---
+
+The web, React and Flutter SDKs do all of this for you. Read this page to build an SDK for another platform, or to follow what goes over the wire.
+
+Every message and field is defined in [`protocol/schema/v0`](https://github.com/wanzalabs/allez/tree/main/protocol/schema/v0), as JSON Schema. `registry.json` there lists the messages: who sends each one, and what the answer holds. `protocol/examples/v0` has an example of most of them.
+
+## The connection
+
+One WebSocket carries everything except media and data channels:
+
+```text
+wss://your-server/v0/ws
+```
+
+- Each frame is one JSON object, as text, of up to 64 KiB.
+- The subprotocol is `allez.v0`. Sending it is optional.
+- Send a `ping` every 10 seconds. The server closes a connection that has been silent for 20.
+
+## Messages
+
+Every frame has the same outer fields:
+
+```json
+{ "v": 0, "t": "chat.send", "id": "c-42", "ts": 1765980000123, "d": { "text": "Hi", "client_msg_id": "m-1" } }
+```
+
+| Field | |
+|---|---|
+| `v` | The protocol's version: `0` |
+| `t` | The type of the message |
+| `id` | Your number for a request. Start it with `c-`. The server's start with `s-` |
+| `re` | On an answer, the `id` it answers |
+| `ts` | The sender's clock (Unix ms) |
+| `d` | The content, which depends on the type |
+
+There are three kinds:
+
+| Kind | Direction | Answer |
+|---|---|---|
+| **Request** | You to the server | Exactly one, with `t` as `ok` or `error` |
+| **Event** | Mostly from the server | None |
+| **Command** | The server to you | You answer `ok` or `error`. The only one is `media.stop`: stop sending these tracks |
+
+An error has a `code`, a `message` and sometimes a `reason` and `retry_after_ms`. See [Error codes](/reference/errors), which also lists the numbers a connection closes with.
+
+**Ignore what you don't know.** New fields, events and values can appear within version 0.
+
+## Join a room
+
+The first request must be `room.join`:
+
+```json
+{
+  "v": 0, "t": "room.join", "id": "c-1", "ts": 1765980000000,
+  "d": {
+    "token": "THE TOKEN FROM YOUR BACKEND",
+    "device_id": "d-77",
+    "client": { "sdk": "web", "sdk_version": "0.1.0", "platform": "web" }
+  }
+}
+```
+
+`device_id` is a random id that you make once per install and keep. If the same person joins again with the same one, the new connection replaces the old.
+
+`sdk` and `platform` take fixed values, which the schema lists. For a new SDK, add yours there.
+
+The answer has your `session_id`, your role and capabilities in `self`, the room and its policy, and a `snapshot`: who is there, their tracks, the shared state, open invites and the last chat messages. After that, events tell you what changes.
+
+- **Leave** with `room.leave`.
+- **Renew the token** with `auth.renew` before it runs out. The server sends `auth.expiring` 60 seconds before.
+
+## Come back after a drop
+
+The snapshot has a `rev`, and events that change the room carry a newer one. Remember the latest.
+
+When the connection drops, the server keeps your place for 30 seconds. Connect again and join with what you last had:
+
+```json
+"resume": { "session_id": "ses_456", "rev": 431 }
+```
+
+The answer says `"resumed": true`, with a `diff` of the events you missed instead of a snapshot. If the server can't do that, you get a new snapshot, so handle both.
+
+Don't reconnect after the close codes `4001`, `4003`, `4009`, `4010` and `4400`.
+
+## The server's clock
+
+Data and timers use the server's time. Work out the difference from each `ping`: you send `t0`, the answer adds `t1` (received) and `t2` (sent), and you note `t3` when it arrives.
+
+```text
+offset     = ((t1 - t0) + (t2 - t3)) / 2
+round trip = (t3 - t0) - (t2 - t1)
+```
+
+Use the median of the last few.
+
+## Video and audio
+
+Media goes over WebRTC. The server uses [mediasoup](https://mediasoup.org), so a mediasoup client library for your platform does most of the work. The objects named after RTP, ICE, DTLS and SCTP are mediasoup's own.
+
+**Get ready:**
+
+1. `media.capabilities` gives you the server's codecs. Load them into your mediasoup device.
+2. `media.device` tells the server what your device can do.
+3. `transport.create` makes a transport: one with `direction` as `send`, and one as `recv`. The answer includes ICE servers to use.
+4. `transport.connect` finishes each one, when your library asks for it.
+
+**Send:** `media.produce` with the `kind` (`video` or `audio`) and `source` (such as `camera`, `microphone` or `screen`). Everyone else gets `track.published`. Pause with `media.pause`, continue with `media.resume`, and stop with `media.unpublish`.
+
+**Receive:** `media.subscribe` with a `track_id`. The track arrives paused. Attach it to something that shows it, then send `media.consumer_resume`, so you don't miss the first picture.
+
+**After a network change,** `transport.restart_ice` gives new ICE parameters for the same transport.
+
+### Quality
+
+The server picks which size of a video each person gets. Help it:
+
+- `media.set_visibility` says whether a video is on screen, and how large. A hidden one isn't sent.
+- `media.set_preference` says which video matters most.
+- `stats.report` sends your numbers, at most once every 2 seconds.
+
+The server answers with events: `subscription.layer` when a video changes size, `subscription.level` when your connection's level changes, and `media.send_layers` when nobody needs some sizes of your own video, so you can stop sending them.
+
+## Data topics
+
+[Custom data](/guides/data) travels as [CBOR](https://cbor.io), over WebRTC data channels or the WebSocket.
+
+**Send:** `data.open` with the topic answers with its `topic_id`. Each sample is one CBOR array:
+
+```text
+[0, topic_id, seq, time, payload]
+```
+
+`seq` counts up from your side, and `time` is when it was measured, on the server's clock (ms).
+
+**Receive:** `data.subscribe` with the topic. Samples come in batches:
+
+```text
+[0, "batch", topic_id, time, [[from, seq, time, payload], ...]]
+[0, "agg", topic_id, time, { "topN:bpm:5": [[from, value], ...] }]
+```
+
+`from` is the `idx` of a person in the room. `65535` is the server: samples that your backend sent.
+
+| | Data channel | WebSocket |
+|---|---|---|
+| **To open** | Give the `transport_id`, and for sending the `sctp_stream_parameters` | Leave them out |
+| **To send** | One CBOR message per sample | `data.send`, with samples in base64 |
+| **To receive** | CBOR messages | `data.batch` events, with a `frame` in base64 |
+
+Use the WebSocket when data channels don't work on a network.
+
+## Limits
+
+For each connection:
+
+| Requests | A second | At once |
+|---|---|---|
+| `chat.send` | 2 | 5 |
+| `state.set` and `state.delete` | 10 | 10 |
+| `participant.update` | 5 | 5 |
+| `media.set_visibility` and `media.set_preference` | 20 | 40 |
+
+Over the limit, the answer is `rate_limited`, with `retry_after_ms`.
+
+## Not sent yet
+
+The schema defines `transport.state` and `room.counts`, but the server doesn't send them. Watch your transports' own state, and count the people in the room yourself.

@@ -1,0 +1,59 @@
+---
+title: "Studio"
+description: "A ready-made web page for going live."
+---
+
+Studio is a web app for hosts. They can go live from the browser with a camera, microphone and screen, bring viewers on stage, read the chat, choose the layout, record, and stream to YouTube, Twitch or Facebook. It is in the same repository, and you host it yourself.
+
+It has one password, for you or your team. For an app where each user is a host, build your own page with the SDKs.
+
+## Manage a live from here
+
+The first page lists the rooms that are **live now**, also those started in your app. **Manage** opens one without putting you on air. From there you can:
+
+- mute a guest or all guests, turn off a guest's camera, or take them off the stage;
+- remove anyone but a host, and keep them out of this live;
+- delete a chat message;
+- record, and start or stop streaming to other services;
+- change the layout;
+- end the live for everyone.
+
+**Leave** closes only your page: the live goes on. **Go on air** adds your own camera and microphone.
+
+A guest you mute can unmute themselves, and you can ask them to. To stop that, take them off the stage.
+
+The list needs the Server API, like recording does.
+
+## Set it up
+
+You need Node.js and pnpm. In the repository, make the file `web/apps/studio/.env.local`:
+
+```bash web/apps/studio/.env.local
+ALLEZ_URL=ws://localhost:7880/v0/ws
+ALLEZ_TOKEN_SECRET=THE_SERVERS_TOKEN_SECRET
+STUDIO_PASSWORD=A_PASSWORD_YOU_CHOOSE
+STUDIO_SESSION_SECRET=AT_LEAST_32_RANDOM_CHARACTERS
+```
+
+Then install, build and start:
+
+```bash
+cd web
+pnpm install
+pnpm --filter "@allez/studio..." build
+pnpm --filter @allez/studio start
+```
+
+Open `http://localhost:3100` and sign in with the password.
+
+| Variable | Default | |
+|---|---|---|
+| `ALLEZ_URL` | Required | The server, as browsers reach it |
+| `ALLEZ_TOKEN_SECRET` | Required | The server's token secret. The dev server keeps its own in `~/.allez/dev-secret` |
+| `STUDIO_PASSWORD` | Required | To sign in |
+| `STUDIO_SESSION_SECRET` | Required | Signs the login cookie |
+| `STUDIO_HOST_ID` | `studio` | The host's user id in rooms |
+| `ALLEZ_API_URL` | The address of `ALLEZ_URL` | The Server API, for the live rooms, recording and streaming |
+| `ALLEZ_API_SECRET` | None | The server's API secret. The dev server needs none |
+
+On the internet, put it behind a web server with a certificate, as you did for the [Allez server](/hosting/network#the-web-server). Browsers need `https` for the camera.

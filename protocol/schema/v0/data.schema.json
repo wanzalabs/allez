@@ -1,0 +1,309 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wanzalabs/allez/schema/v0/data.schema.json",
+  "title": "Allez v0 data tracks, chat and egress events",
+  "definitions": {
+    "Base64": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+      "maxLength": 65536
+    },
+    "DataOpenRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topic"
+      ],
+      "properties": {
+        "topic": {
+          "$ref": "room.schema.json#/definitions/KeyName"
+        },
+        "transport_id": {
+          "$ref": "common.schema.json#/definitions/Id",
+          "description": "The send transport for a DataChannel. Without it the track is WebSocket-only (data.send)."
+        },
+        "sctp_stream_parameters": {
+          "description": "The client data producer's SCTP stream parameters (with transport_id).",
+          "$ref": "media.schema.json#/definitions/MediasoupObject"
+        }
+      }
+    },
+    "DataOpenResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_id",
+        "topic_id"
+      ],
+      "properties": {
+        "track_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "topic_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "sctp_stream_parameters": {
+          "$ref": "media.schema.json#/definitions/MediasoupObject"
+        }
+      }
+    },
+    "DataSubscribeRequest": {
+      "description": "Receive a topic: over the recv transport's DataChannel, or without transport_id as data.batch events on the WebSocket. All permitted publishers, batched.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topic"
+      ],
+      "properties": {
+        "topic": {
+          "$ref": "room.schema.json#/definitions/KeyName"
+        },
+        "transport_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        }
+      }
+    },
+    "DataSubscribeResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topic_id"
+      ],
+      "properties": {
+        "consumer_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "topic_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "sctp_stream_parameters": {
+          "$ref": "media.schema.json#/definitions/MediasoupObject"
+        },
+        "data_producer_id": {
+          "description": "With transport_id: the server data producer to consume (consumeData).",
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 64
+        }
+      }
+    },
+    "DataSendRequest": {
+      "description": "WebSocket fallback when the data channel is unavailable. Each sample is a base64 CBOR sample frame.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topic",
+        "samples"
+      ],
+      "properties": {
+        "topic": {
+          "$ref": "room.schema.json#/definitions/KeyName"
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Base64"
+          },
+          "minItems": 1,
+          "maxItems": 50
+        }
+      }
+    },
+    "DataBatchEvent": {
+      "description": "WebSocket fallback delivery: one base64 CBOR batch frame.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topic",
+        "frame"
+      ],
+      "properties": {
+        "topic": {
+          "$ref": "room.schema.json#/definitions/KeyName"
+        },
+        "frame": {
+          "$ref": "#/definitions/Base64"
+        }
+      }
+    },
+    "ChatSendRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "client_msg_id"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "reply_to": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "mentions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/Id"
+          },
+          "maxItems": 20
+        },
+        "client_msg_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        }
+      }
+    },
+    "ChatSendResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id",
+        "ts"
+      ],
+      "properties": {
+        "message_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "ts": {
+          "$ref": "common.schema.json#/definitions/UnixMs"
+        }
+      }
+    },
+    "ChatMessageEvent": {
+      "$ref": "common.schema.json#/definitions/ChatMessage"
+    },
+    "ChatMessageRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id"
+      ],
+      "properties": {
+        "message_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        }
+      }
+    },
+    "ChatDeletedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id",
+        "by"
+      ],
+      "properties": {
+        "message_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "by": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "rev": {
+          "description": "Room revision after the change (on broadcasts).",
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "ChatClearedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "by"
+      ],
+      "properties": {
+        "by": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "rev": {
+          "description": "Room revision after the change (on broadcasts).",
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "ChatHistoryRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "before": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    },
+    "ChatHistoryResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "messages",
+        "has_more"
+      ],
+      "properties": {
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/ChatMessage"
+          },
+          "maxItems": 100
+        },
+        "has_more": {
+          "type": "boolean"
+        }
+      }
+    },
+    "EgressStatus": {
+      "type": "string",
+      "enum": [
+        "starting",
+        "active",
+        "stopping",
+        "processing",
+        "complete",
+        "failed"
+      ]
+    },
+    "EgressUpdatedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "egress_id",
+        "status"
+      ],
+      "properties": {
+        "egress_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "status": {
+          "$ref": "#/definitions/EgressStatus"
+        },
+        "error": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "DataTopicRef": {
+      "description": "A topic, for data.close and data.unsubscribe.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topic"
+      ],
+      "properties": {
+        "topic": {
+          "$ref": "room.schema.json#/definitions/KeyName"
+        }
+      }
+    }
+  }
+}

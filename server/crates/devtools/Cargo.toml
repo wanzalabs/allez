@@ -1,0 +1,18 @@
+[package]
+name = "allez-devtools"
+description = "Allez developer tools (devtoken)"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "devtoken"
+path = "src/devtoken.rs"
+
+[dependencies]
+allez-auth.workspace = true
+anyhow.workspace = true
+
+[lints]
+workspace = true

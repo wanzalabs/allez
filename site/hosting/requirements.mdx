@@ -1,0 +1,40 @@
+---
+title: "Requirements"
+description: "What a machine needs to run Allez."
+---
+
+Allez is one program. It needs no database and no other service.
+
+| | |
+|---|---|
+| **System** | Linux or macOS, 64-bit |
+| **Network** | An address that people can reach, with [a few open ports](/hosting/network) |
+| **A domain and a certificate** | Browsers only open a camera on `https` pages, and those can only connect to a `wss` address |
+| **ffmpeg** | Only for recordings and streams, with the encoders `libx264` and `aac` |
+| **A bucket** | Only to [keep recordings](/hosting/storage) |
+
+There is no ready-made download or container image yet. You build the program from the source, as in [Run a server](/start/run-a-server#build-it), on the same kind of system that it will run on. The machine that builds needs Rust, Python and a C++ compiler. The one that runs it doesn't.
+
+## How big a machine
+
+Two things decide it: network and CPU.
+
+**Network.** Each viewer gets their own copy of each video. A camera at full size is up to 2 Mbit/s, at the middle size up to 0.5, and at the small size up to 0.15. So 100 viewers of one full-size camera need up to 200 Mbit/s out of your server.
+
+**CPU.** The server starts one worker for each core, and a big room is spread over several. Every recording, and every RTMP or HLS stream, also makes a video of its own, which takes much more CPU than passing video on. A `track` recording is the exception, since it only copies.
+
+These tests ran on a laptop (Apple M4, 10 cores, 4 workers), with the made-up viewers on the same machine:
+
+| Room | Server CPU, where 100% is one core | Result |
+|---|---|---|
+| 1 host, 300 viewers at full size | 52% | Fine |
+| 1 host, 750 viewers at full size | 155% | Fine |
+| 8 hosts, 300 viewers with 8 small videos each | 187% | Fine |
+| 80 rooms, each with 1 host and 10 viewers | 160% | Fine |
+| 1 host, 1000 viewers at full size | 295% | Too much for that laptop |
+
+Your numbers will differ, and nobody has measured it on a Linux server yet. Test with your own setup before a big event.
+
+<Tip>
+  For very large audiences that only watch, use an [HLS stream](/guides/streaming#hls) with a CDN in front.
+</Tip>

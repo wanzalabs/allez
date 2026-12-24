@@ -1,0 +1,85 @@
+---
+title: "React"
+description: "Every hook and component of @Allez/react."
+---
+
+Hooks and components must be inside a `RoomProvider`, except `useConnect`, `useMaybeRoom`, `useDevices`, `useTrackState`, `useSendHealth`, `useEmitterValue`, `VideoTrack` and `AudioTrack`.
+
+## Connect
+
+| | |
+|---|---|
+| `useConnect(options, key?)` | Joins while the component is on screen and leaves when it goes. Gives `{ room, error }`. With `undefined` as options it waits. Pass another `key`, such as the room's id, to join again with new options |
+| `<RoomProvider room={room}>` | Makes the room available to everything inside |
+| `useRoom()` | The [`Room`](/reference/web). Fails outside a provider |
+| `useMaybeRoom()` | The `Room`, or undefined |
+
+`options` are the [options of `Room`](/reference/web#options). `error` is why the first join failed.
+
+## Hooks
+
+| Hook | Gives |
+|---|---|
+| `useConnectionState()` | `idle`, `connecting`, `connected`, `reconnecting` or `disconnected` |
+| `useSelf()` | You: `user_id`, `role`, `caps`. Undefined before joining |
+| `useParticipants()` | `Participant[]`, you included |
+| `useParticipant(userId)` | One `Participant`, or undefined |
+| `useCounts()` | `{ viewers, cohosts }`, or undefined |
+| `useSpeakers()` | `{ dominant?, speaking }` |
+| `useIsSpeaking(userId)` | `boolean` |
+| `useTracks()` | `Track[]`, everything published |
+| `useLocalTracks()` | `LocalTrack[]`, what you send |
+| `useRemoteTracks()` | `RemoteTrack[]`, what you receive |
+| `useTrackState(track)` | `{ muted, orientation, layer, ended }` of a local or remote track |
+| `useDevices()` | `{ microphones, cameras, speakers }`, kept up to date |
+| `useSendHealth(camera, mic, intervalMs = 2000)` | `{ video?, audio?, health }`. Undefined while nothing is sent |
+| `useChat()` | `{ messages, chat }` |
+| `useSharedState(key)` | `{ entry, state }` |
+| `useInvites()` | `Invite[]`, the open ones |
+| `useScene()` | `{ scene, setScene }` |
+| `useDataLatest(topic)` | The newest sample of each sender |
+| `useDataAtFrame(topic, trackId, everyMs = 100)` | Each sender's sample for the picture on screen |
+| `useDataAggregates(topic)` | What the server works out |
+| `useEmitterValue(emitter, events, read, deps?)` | For your own hooks: reads a value again when one of `events` fires |
+
+<Note>
+  The three data hooks don't subscribe. Call `room.data.subscribe(topic, …)` in an effect, or they won't change. See [Custom data](/guides/data).
+</Note>
+
+## Components
+
+### VideoTrack
+
+Plays a camera or screen, yours or someone else's. Takes every attribute of `<video>` too.
+
+| Prop | Default | |
+|---|---|---|
+| `track` | Required | A `LocalTrack` or `RemoteTrack`. May be undefined |
+| `fit` | `cover` | `cover` fills the box and cuts the edges. `contain` shows it all |
+| `mirror` | `false` | For your own front camera |
+
+### RoomAudio
+
+Plays everyone's sound. Put one in the room.
+
+| Prop | Default | |
+|---|---|---|
+| `speaker` | The system's | A device id |
+| `volume` | `1` | 0 to 1 |
+
+### AudioTrack
+
+Plays one person's sound, if you don't use `RoomAudio`. Takes `track`, `speaker` and `volume`.
+
+### SceneStage
+
+Shows everyone in the [layout the host picked](/guides/layouts).
+
+| Prop | Default | |
+|---|---|---|
+| `orientation` | The first host's camera, else `portrait` | `landscape` or `portrait` |
+| `label` | The person's name | `(video) => ReactNode`, with `userId`, `name` and `screen`. Return `null` for none |
+| `background` | `#000` | The color between and around the videos |
+| `style`, `className` | | For the outer box |
+
+The types of the props are exported too: `VideoTrackProps`, `AudioTrackProps`, `SceneStageProps` and `VideoFit`.

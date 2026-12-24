@@ -1,0 +1,251 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wanzalabs/allez/schema/v0/server_api.schema.json",
+  "title": "Allez v0 Server REST API bodies and webhook events",
+  "definitions": {
+    "ApiError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error"],
+      "properties": { "error": { "$ref": "envelope.schema.json#/definitions/ErrorPayload" } }
+    },
+
+    "CreateRoomRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["room_id"],
+      "properties": {
+        "room_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "policy": { "$ref": "room.schema.json#/definitions/RoomPolicy" },
+        "meta": { "$ref": "common.schema.json#/definitions/Meta" }
+      }
+    },
+    "RoomSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "started_at", "counts", "tracks"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/definitions/Id" },
+        "started_at": { "$ref": "common.schema.json#/definitions/UnixMs" },
+        "counts": { "$ref": "room.schema.json#/definitions/RoomCounts" },
+        "tracks": { "type": "integer", "minimum": 0, "description": "How many tracks are being sent. 0: nobody is on air." }
+      }
+    },
+    "RoomListResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rooms", "total"],
+      "properties": {
+        "rooms": { "type": "array", "items": { "$ref": "#/definitions/RoomSummary" } },
+        "total": { "type": "integer", "minimum": 0, "description": "Every live room of the project, also those left out by the limit." }
+      }
+    },
+    "RoomResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["room", "counts", "tracks"],
+      "properties": {
+        "room": { "$ref": "room.schema.json#/definitions/RoomInfo" },
+        "counts": { "$ref": "room.schema.json#/definitions/RoomCounts" },
+        "tracks": { "type": "array", "items": { "$ref": "common.schema.json#/definitions/Track" } },
+        "egress": { "type": "array", "items": { "$ref": "#/definitions/Egress" } }
+      }
+    },
+    "KickRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reason": { "type": "string", "maxLength": 200 },
+        "ban_ms": { "type": "integer", "minimum": 0, "maximum": 604800000 }
+      }
+    },
+    "StatePatchRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["set"],
+      "properties": {
+        "set": {
+          "type": "object",
+          "propertyNames": { "$ref": "room.schema.json#/definitions/KeyName" },
+          "additionalProperties": { "$ref": "common.schema.json#/definitions/AnyJson" }
+        },
+        "delete": { "type": "array", "items": { "$ref": "room.schema.json#/definitions/KeyName" } }
+      }
+    },
+    "DataPublishRequest": {
+      "description": "Server-originated samples. JSON payloads here; the server encodes CBOR for clients.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["samples"],
+      "properties": {
+        "samples": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["payload"],
+            "properties": {
+              "ts": { "$ref": "common.schema.json#/definitions/UnixMs" },
+              "payload": { "type": "object" }
+            }
+          }
+        }
+      }
+    },
+
+    "EgressType": { "type": "string", "enum": ["composite", "track", "hls", "rtmp"] },
+    "S3Output": {
+      "description": "S3-compatible storage. Credentials are referenced by name (configured in the console), never sent per request.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["storage", "prefix"],
+      "properties": {
+        "storage": { "type": "string", "pattern": "^[a-z0-9_-]{1,64}$" },
+        "prefix": { "type": "string", "maxLength": 512 }
+      }
+    },
+    "EgressStartRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "$ref": "#/definitions/EgressType" },
+        "layout": { "type": "string", "maxLength": 64 },
+        "orientation": { "$ref": "common.schema.json#/definitions/Orientation" },
+        "tracks": { "type": "array", "items": { "$ref": "common.schema.json#/definitions/Id" } },
+        "include_data": { "type": "boolean" },
+        "s3": { "$ref": "#/definitions/S3Output" },
+        "rtmp_url": { "type": "string", "pattern": "^rtmps?://" }
+      }
+    },
+    "EgressFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "kind"],
+      "properties": {
+        "url": { "type": "string" },
+        "kind": { "type": "string", "enum": ["mp4", "hls", "track", "data", "thumbnail", "chapters"] },
+        "track_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "user_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "source": { "$ref": "common.schema.json#/definitions/TrackSource" },
+        "started_at": { "$ref": "common.schema.json#/definitions/UnixMs", "description": "Server time of the file's media time 0 (align data.jsonl with it)" },
+        "ended_at": { "$ref": "common.schema.json#/definitions/UnixMs" },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "Egress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["egress_id", "room_id", "type", "status", "started_at"],
+      "properties": {
+        "egress_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "room_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "type": { "$ref": "#/definitions/EgressType" },
+        "status": { "$ref": "data.schema.json#/definitions/EgressStatus" },
+        "started_at": { "$ref": "common.schema.json#/definitions/UnixMs" },
+        "ended_at": { "$ref": "common.schema.json#/definitions/UnixMs" },
+        "files": { "type": "array", "items": { "$ref": "#/definitions/EgressFile" } },
+        "playback_url": { "type": "string" },
+        "error": { "type": "string", "maxLength": 500 }
+      }
+    },
+
+    "WebhookType": {
+      "type": "string",
+      "enum": ["room.started", "room.ended", "participant.joined", "participant.left", "role.changed", "track.published", "track.unpublished", "egress.started", "egress.ended", "egress.failed", "usage.room"]
+    },
+    "WebhookEvent": {
+      "description": "Body of every webhook POST. Signature in the Allez-Signature header.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "created_at", "app", "data"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/definitions/Id" },
+        "type": { "$ref": "#/definitions/WebhookType" },
+        "created_at": { "$ref": "common.schema.json#/definitions/UnixMs" },
+        "app": { "$ref": "common.schema.json#/definitions/Id" },
+        "data": {
+          "oneOf": [
+            { "$ref": "#/definitions/WhRoom" },
+            { "$ref": "#/definitions/WhParticipant" },
+            { "$ref": "#/definitions/WhRole" },
+            { "$ref": "#/definitions/WhTrack" },
+            { "$ref": "#/definitions/Egress" },
+            { "$ref": "#/definitions/WhUsage" }
+          ]
+        }
+      }
+    },
+    "WhRoom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["room_id", "started_at"],
+      "properties": {
+        "room_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "started_at": { "$ref": "common.schema.json#/definitions/UnixMs" },
+        "ended_at": { "$ref": "common.schema.json#/definitions/UnixMs" },
+        "reason": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "WhParticipant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["room_id", "user_id", "session_id", "role", "at"],
+      "properties": {
+        "room_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "user_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "session_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "role": { "$ref": "common.schema.json#/definitions/Role" },
+        "at": { "$ref": "common.schema.json#/definitions/UnixMs" },
+        "reason": { "type": "string", "enum": ["leave", "timeout", "kicked", "replaced"] }
+      }
+    },
+    "WhRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["room_id", "user_id", "from", "to", "by"],
+      "properties": {
+        "room_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "user_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "from": { "$ref": "common.schema.json#/definitions/Role" },
+        "to": { "$ref": "common.schema.json#/definitions/Role" },
+        "by": { "$ref": "common.schema.json#/definitions/Id" }
+      }
+    },
+    "WhTrack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["room_id", "user_id", "track_id", "kind", "source"],
+      "properties": {
+        "room_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "user_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "track_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "kind": { "$ref": "common.schema.json#/definitions/TrackKind" },
+        "source": { "$ref": "common.schema.json#/definitions/TrackSource" }
+      }
+    },
+    "WhUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["room_id", "participant_minutes", "egress_minutes", "bytes_out"],
+      "properties": {
+        "room_id": { "$ref": "common.schema.json#/definitions/Id" },
+        "participant_minutes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["video", "audio", "data"],
+          "properties": {
+            "video": { "type": "number", "minimum": 0 },
+            "audio": { "type": "number", "minimum": 0 },
+            "data": { "type": "number", "minimum": 0 }
+          }
+        },
+        "egress_minutes": { "type": "number", "minimum": 0 },
+        "bytes_out": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

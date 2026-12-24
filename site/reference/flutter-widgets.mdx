@@ -1,0 +1,104 @@
+---
+title: "Flutter: widgets"
+description: "Ready-made views for people and video."
+---
+
+| Widget | Shows |
+|---|---|
+| [`LiveSceneStage`](#livescenestage) | The layout the host picked |
+| [`LiveStage`](#livestage) | One person large, others in a strip |
+| [`LiveGrid`](#livegrid) | Everyone at the same size |
+| [`LiveParticipantTile`](#liveparticipanttile) | One person |
+| [`RemoteVideoView`](#remotevideoview) | One track you receive |
+| [`LiveVideoView`](#livevideoview) | Any stream, such as your own camera |
+
+Sound plays by itself. It needs no widget.
+
+## LiveSceneStage
+
+| Parameter | Default | |
+|---|---|---|
+| `room` | Required | |
+| `landscape` | The first host's camera, else portrait | `true` or `false` |
+| `tileBuilder` | `LiveParticipantTile` | Your own tile for a camera |
+| `background` | Black | |
+| `onTap` | | Called with the person |
+
+## LiveStage
+
+| Parameter | Default | |
+|---|---|---|
+| `room` | Required | |
+| `main` | The first host | The user id to show large |
+| `followSpeaker` | `false` | Show who has the floor, unless `main` is set |
+| `side` | `StripSide.right` | Or `StripSide.bottom` |
+| `overlay` | `true` | The strip on top of the large video, or beside it |
+| `squareSize` | `96` | The size of a small video |
+| `spacing` | `6` | |
+| `includeSelf` | `true` | Show your own camera |
+| `onTap` | | Called with the person of a small video |
+| `tileBuilder` | `LiveParticipantTile` | |
+
+## LiveGrid
+
+| Parameter | Default | |
+|---|---|---|
+| `room` | Required | |
+| `includeSelf` | `true` | |
+| `spacing` | `4` | |
+| `maxVisible` | `9` | With more people, the grid scrolls |
+| `filter` | | Return `false` to leave someone out |
+| `tileBuilder` | `LiveParticipantTile` | |
+
+## LiveParticipantTile
+
+Their camera, or their initials when it is off, with their name, a muted mark and "reconnecting".
+
+| Parameter | Default | |
+|---|---|---|
+| `room` | Required | |
+| `participantId` | Required | |
+| `cover` | `true` | Fill the tile and cut the edges |
+| `showName` | `true` | The name and the marks |
+| `showSpeaking` | `true` | A ring while they talk |
+| `placeholderBuilder` | `InitialsPlaceholder` | What to show without a camera |
+
+Your own front camera is mirrored here, your back camera is not.
+
+## RemoteVideoView
+
+| Parameter | Default | |
+|---|---|---|
+| `room` | Required | |
+| `trackId` | Required | |
+| `cover` | `false` | |
+| `placeholder` | Empty | Shown until the video arrives |
+
+Its size decides the quality that is sent, and a hidden one gets no video.
+
+## LiveVideoView
+
+```dart
+Widget build(BuildContext context) => ValueListenableBuilder(
+  valueListenable: room.local.camera,
+  builder: (context, stream, _) =>
+      stream == null ? const SizedBox() : LiveVideoView(stream, mirror: room.local.cameraFacesFront, cover: true),
+);
+```
+
+| Parameter | Default | |
+|---|---|---|
+| The stream | Required | |
+| `track` | The first video | Which video of the stream to draw. A person's camera and screen arrive in one stream |
+| `mirror` | `false` | For the front camera |
+| `cover` | `false` | |
+
+## Your own layout
+
+`Scene`, `SceneLayout`, `StageVideo`, `sceneKey` and `arrangeScene` are the parts that `LiveSceneStage` uses.
+
+| | |
+|---|---|
+| `Scene(layout, {focus})` | `SceneLayout.grid`, `spotlight` or `screen` |
+| `Scene.parse(value)`, `scene.toJson()` | From and to the shared state |
+| `arrangeScene(scene, videos, landscape: …)` | A list of `(id, Rect)`, with each `Rect` from 0 to 1 |

@@ -1,0 +1,156 @@
+---
+title: "Recording"
+description: "Record a room to your own storage."
+---
+
+The server records a room and puts the files in **your own storage**: any bucket that speaks the S3 protocol, such as AWS S3, Cloudflare R2 or MinIO. There is no other place that Allez keeps them for you.
+
+The server needs [ffmpeg](https://ffmpeg.org) for this.
+
+## Connect your storage
+
+Set these when you start the server:
+
+```bash Server settings
+ALLEZ_EGRESS_DIR=/var/lib/allez/egress
+ALLEZ_STORAGE_URL=https://my-bucket.s3.eu-west-1.amazonaws.com
+ALLEZ_STORAGE_REGION=eu-west-1
+ALLEZ_STORAGE_KEY_ID=YOUR_KEY_ID
+ALLEZ_STORAGE_SECRET=YOUR_KEY_SECRET
+```
+
+- `ALLEZ_EGRESS_DIR` is a folder the server works in while recording. Without it, recording is off. In a container, put it on a volume, or recordings that weren't uploaded yet are lost with the container. The dev server uses `~/.allez/egress`.
+- `ALLEZ_STORAGE_URL` is the full address of the bucket. For R2 it looks like `https://ACCOUNT.r2.cloudflarestorage.com/my-bucket`.
+- `ALLEZ_STORAGE_REGION` is `us-east-1` if you leave it out.
+- The key needs the permissions `PutObject`, `GetObject` and `AbortMultipartUpload`.
+
+A finished recording is uploaded as `default/EGRESS_ID/FILE`, and then the local copy is deleted. If the storage can't be reached, the server keeps the files and tries again until it works.
+
+Without the storage settings, the files stay in `ALLEZ_EGRESS_DIR`. That is fine on your own machine.
+
+## Start and stop
+
+Your backend starts a recording. The room must be live.
+
+```bash
+curl -X POST "http://localhost:7880/v0/rooms/dev/egress" \
+  -H "content-type: application/json" \
+  -d '{"type":"composite","layout":"scene"}'
+```
+
+```json
+{
+  "egress_id": "eg_0f3a",
+  "room_id": "dev",
+  "type": "composite",
+  "status": "starting",
+  "started_at": 1767225600000,
+  "files": []
+}
+```
+
+Stop it with its id:
+
+```bash
+curl -X DELETE "http://localhost:7880/v0/rooms/dev/egress/$EGRESS_ID"
+```
+
+It is `stopping` for a moment while the files are finished, and then `complete`. A recording also stops when the room ends. Outside the dev server, add your [API secret](/guides/webhooks#call-the-server-from-your-backend) to these requests.
+
+## Two kinds
+
+| `type` | You get | Use it for |
+|---|---|---|
+| `composite` | One `composite.mp4` with everyone, at 720p | Watching it again, sharing it |
+| `track` | One `.webm` for each camera, microphone and screen, as it was sent | Editing it later |
+
+Both take:
+
+| Field | Meaning |
+|---|---|
+| `tracks` | Record only these track ids or user ids. A user id keeps following the person after a reconnect |
+| `include_data` | `true` also saves the samples of data topics that have `"record": true` |
+
+And `composite` also takes:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `layout` | `grid` | `grid`, `spotlight`, `screen`, or `scene` to follow the [layout the host picks](/guides/layouts) |
+| `orientation` | `landscape` | `landscape` (1280×720) or `portrait` (720×1280) |
+
+A composite shows up to 9 videos and mixes up to 16 sound tracks. A camera that is turned off shows as black.
+
+## Get the files
+
+Wait for the `egress.ended` [webhook](/guides/webhooks). It has the list of files:
+
+```json
+{
+  "egress_id": "eg_0f3a",
+  "room_id": "dev",
+  "type": "composite",
+  "status": "complete",
+  "started_at": 1767225600000,
+  "ended_at": 1767226200000,
+  "files": [
+    {
+      "url": "/v0/rooms/dev/egress/eg_0f3a/files/composite.mp4",
+      "kind": "mp4",
+      "started_at": 1767225601000,
+      "duration_ms": 598000,
+      "bytes": 187000000
+    }
+  ]
+}
+```
+
+Each `url` is a path on your Allez server. Once the file is in your storage, that path answers with a redirect to a link that works for one hour:
+
+```bash
+curl -L -o lesson.mp4 "http://localhost:7880/v0/rooms/dev/egress/$EGRESS_ID/files/composite.mp4"
+```
+
+## Record every room
+
+Put this in the room policy, and each room starts recording itself with the first camera or screen:
+
+```json
+{
+  "recording": {
+    "auto": true,
+    "who": "everyone",
+    "layout": "scene",
+    "include_data": false
+  }
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `auto` | `false` | Record every live |
+| `who` | `everyone` | `everyone`, or `hosts` to leave co-hosts out |
+| `layout` | `scene` | As above |
+| `orientation` | The first camera's | `portrait` or `landscape` |
+| `include_data` | `false` | Save data samples too |
+
+It happens once for each live. If someone stops it, it doesn't start again by itself.
+
+<Warning>
+  The SDKs don't tell people that they are being recorded. Do that in your app. Someone who joins can see the rule in the room's policy: `room.room?.policy.recording` on the web.
+</Warning>
+
+Hosts hear when any output starts, stops or fails, with the event `egress.updated` (web).
+
+## The data file
+
+With `include_data`, the recording has a `data.jsonl`, with the server's time in `ts` (ms).
+
+```json
+{ "type": "sample", "ts": 1767225605120, "topic": "hr", "user_id": "ann", "seq": 7, "payload": { "bpm": 128 } }
+```
+
+To find the place in a track's file, subtract the file's `started_at` from `ts`. For a composite, use the lines with `"type": "part"`: a sample's place is `media_ms + (ts − part.ts)`, with the last part that began before it.
+
+## If the server stops
+
+What was recorded so far is kept. If you have connected your storage, the server finishes and uploads it when it starts again with the same `ALLEZ_EGRESS_DIR`.

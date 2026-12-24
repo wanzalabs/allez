@@ -1,0 +1,147 @@
+[
+ {
+  "name": "token claims",
+  "def": "TokenClaims",
+  "value": {
+   "iss": "app_123",
+   "sub": "user-abc",
+   "name": "Abebe K.",
+   "room": "session-2026-12-17-0900",
+   "role": "audience",
+   "caps": [
+    "subscribe",
+    "publish:data:hr",
+    "chat:send"
+   ],
+   "iat": 1765980000,
+   "exp": 1765980900
+  }
+ },
+ {
+  "name": "server token",
+  "def": "TokenClaims",
+  "value": {
+   "iss": "app_123",
+   "sub": "backend",
+   "room": "*",
+   "role": "host",
+   "caps": [
+    "room:create"
+   ],
+   "iat": 1765980000,
+   "exp": 1765980900
+  }
+ },
+ {
+  "name": "room policy",
+  "def": "RoomPolicy",
+  "value": {
+   "max_participants": 300,
+   "max_cohosts": 12,
+   "cohost_mode": "request_approve",
+   "auto_accept_cohost": false,
+   "invite_timeout_ms": 60000,
+   "presence_full_limit": 200,
+   "chat_history": 50,
+   "single_session": true,
+   "state_schema": {
+    "agenda": {
+     "write": [
+      "host"
+     ],
+     "schema": {
+      "$ref": "app://agenda"
+     }
+    }
+   },
+   "data_tracks": {
+    "hr": {
+     "schema": "app://hr",
+     "delivery": "latest",
+     "rate_in_hz": 4,
+     "rate_out_hz": 1,
+     "fanout": "all",
+     "aggregate": [
+      "latest",
+      "topN:bpm:5"
+     ],
+     "record": true,
+     "max_bytes": 128
+    }
+   },
+   "recording": {
+    "auto": false,
+    "layout": "grid-host-large",
+    "include_data": true
+   }
+  }
+ },
+ {
+  "name": "egress start",
+  "def": "EgressStartRequest",
+  "value": {
+   "type": "composite",
+   "layout": "grid-host-large",
+   "orientation": "portrait",
+   "include_data": true,
+   "s3": {
+    "storage": "default",
+    "prefix": "recordings/2026/12/"
+   }
+  }
+ },
+ {
+  "name": "webhook participant.left",
+  "def": "WebhookEvent",
+  "value": {
+   "id": "evt_1",
+   "type": "participant.left",
+   "created_at": 1765980000000,
+   "app": "app_123",
+   "data": {
+    "room_id": "session-1",
+    "user_id": "user-abc",
+    "session_id": "ses_456",
+    "role": "audience",
+    "at": 1765980000000,
+    "reason": "timeout"
+   }
+  }
+ },
+ {
+  "name": "webhook usage",
+  "def": "WebhookEvent",
+  "value": {
+   "id": "evt_2",
+   "type": "usage.room",
+   "created_at": 1765980000000,
+   "app": "app_123",
+   "data": {
+    "room_id": "session-1",
+    "participant_minutes": {
+     "video": 1200.5,
+     "audio": 40,
+     "data": 15
+    },
+    "egress_minutes": 60,
+    "bytes_out": 91234567
+   }
+  }
+ },
+ {
+  "name": "ask everyone to unmute",
+  "def": "MediaAskUnmuteRequest",
+  "value": {
+   "kind": "audio"
+  }
+ },
+ {
+  "name": "asked to unmute",
+  "def": "MediaUnmuteAskedEvent",
+  "value": {
+   "kind": "audio",
+   "by": "user-abc",
+   "rev": 12
+  }
+ }
+]

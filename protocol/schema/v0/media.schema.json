@@ -1,0 +1,681 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wanzalabs/allez/schema/v0/media.schema.json",
+  "title": "Allez v0 media negotiation, tracks, subscriptions and stats",
+  "definitions": {
+    "MediasoupObject": {
+      "description": "Opaque mediasoup structure (RtpCapabilities, RtpParameters, IceParameters, IceCandidate, DtlsParameters, SctpParameters, SctpStreamParameters). Passed through unchanged; shape is defined by mediasoup v3.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "TransportDirection": {
+      "type": "string",
+      "enum": [
+        "send",
+        "recv"
+      ]
+    },
+    "IceServer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "urls"
+      ],
+      "properties": {
+        "urls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(stun|turn|turns):"
+          },
+          "minItems": 1
+        },
+        "username": {
+          "type": "string"
+        },
+        "credential": {
+          "type": "string"
+        }
+      }
+    },
+    "MediaCapabilitiesResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "router_rtp_capabilities"
+      ],
+      "properties": {
+        "router_rtp_capabilities": {
+          "$ref": "#/definitions/MediasoupObject"
+        }
+      }
+    },
+    "MediaDeviceRequest": {
+      "description": "The client's device capabilities (from its WebRTC stack). Required once before media.subscribe / data.subscribe.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rtp_capabilities"
+      ],
+      "properties": {
+        "rtp_capabilities": {
+          "$ref": "#/definitions/MediasoupObject"
+        },
+        "sctp_capabilities": {
+          "$ref": "#/definitions/MediasoupObject"
+        }
+      }
+    },
+    "TransportCreateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "direction"
+      ],
+      "properties": {
+        "direction": {
+          "$ref": "#/definitions/TransportDirection"
+        },
+        "sctp": {
+          "type": "boolean"
+        }
+      }
+    },
+    "TransportCreateResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transport_id",
+        "ice_parameters",
+        "ice_candidates",
+        "dtls_parameters",
+        "ice_servers"
+      ],
+      "properties": {
+        "transport_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "ice_parameters": {
+          "$ref": "#/definitions/MediasoupObject"
+        },
+        "ice_candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MediasoupObject"
+          }
+        },
+        "dtls_parameters": {
+          "$ref": "#/definitions/MediasoupObject"
+        },
+        "sctp_parameters": {
+          "$ref": "#/definitions/MediasoupObject"
+        },
+        "ice_servers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IceServer"
+          }
+        }
+      }
+    },
+    "TransportConnectRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transport_id",
+        "dtls_parameters"
+      ],
+      "properties": {
+        "transport_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "dtls_parameters": {
+          "$ref": "#/definitions/MediasoupObject"
+        }
+      }
+    },
+    "TransportRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transport_id"
+      ],
+      "properties": {
+        "transport_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        }
+      }
+    },
+    "TransportRestartIceResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ice_parameters"
+      ],
+      "properties": {
+        "ice_parameters": {
+          "$ref": "#/definitions/MediasoupObject"
+        }
+      }
+    },
+    "TransportStateEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transport_id",
+        "state"
+      ],
+      "properties": {
+        "transport_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "connecting",
+            "connected",
+            "disconnected",
+            "failed",
+            "closed"
+          ]
+        }
+      }
+    },
+    "MediaProduceRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transport_id",
+        "kind",
+        "source",
+        "rtp_parameters"
+      ],
+      "properties": {
+        "transport_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "kind": {
+          "$ref": "roles.schema.json#/definitions/MediaKindAV"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "camera",
+            "microphone",
+            "screen",
+            "custom"
+          ]
+        },
+        "rtp_parameters": {
+          "$ref": "#/definitions/MediasoupObject"
+        },
+        "orientation": {
+          "$ref": "common.schema.json#/definitions/Orientation"
+        },
+        "paused": {
+          "type": "boolean"
+        },
+        "app_data": {
+          "$ref": "common.schema.json#/definitions/Meta"
+        },
+        "layers": {
+          "description": "Simulcast only: each layer's encoded size, one entry per encoding in rtp_parameters, lowest first. Lets the server match layers to tile sizes.",
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "common.schema.json#/definitions/Layer"
+          }
+        }
+      }
+    },
+    "TrackRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_id"
+      ],
+      "properties": {
+        "track_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        }
+      }
+    },
+    "MediaSetOrientationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_id",
+        "orientation"
+      ],
+      "properties": {
+        "track_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "orientation": {
+          "$ref": "common.schema.json#/definitions/Orientation"
+        }
+      }
+    },
+    "MediaStopCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_ids",
+        "reason"
+      ],
+      "properties": {
+        "track_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/Id"
+          },
+          "minItems": 1
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "demoted",
+            "moderated",
+            "room_ended",
+            "policy"
+          ]
+        }
+      }
+    },
+    "MediaSetDataSaverRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_level"
+      ],
+      "properties": {
+        "max_level": {
+          "description": "The best level allowed (0: no data saving; 2: never better than L2; 5: data only). Applies at once. 3 acts as 4 for now (still frames aren't built).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      }
+    },
+    "MediaSubscribeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_id",
+        "transport_id"
+      ],
+      "properties": {
+        "track_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "transport_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        }
+      }
+    },
+    "MediaSubscribeResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "consumer_id",
+        "track_id",
+        "kind",
+        "rtp_parameters",
+        "paused"
+      ],
+      "properties": {
+        "consumer_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "track_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "kind": {
+          "$ref": "roles.schema.json#/definitions/MediaKindAV"
+        },
+        "rtp_parameters": {
+          "$ref": "#/definitions/MediasoupObject"
+        },
+        "paused": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ConsumerRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "consumer_id"
+      ],
+      "properties": {
+        "consumer_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        }
+      }
+    },
+    "MediaSetVisibilityRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "consumer_id",
+        "visible"
+      ],
+      "properties": {
+        "consumer_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "size": {
+          "$ref": "#/definitions/ViewSize"
+        }
+      }
+    },
+    "ViewSize": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "w",
+        "h"
+      ],
+      "properties": {
+        "w": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8192
+        },
+        "h": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8192
+        }
+      }
+    },
+    "MediaSetPreferenceRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "consumer_id"
+      ],
+      "minProperties": 2,
+      "properties": {
+        "consumer_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "max_layer": {
+          "$ref": "common.schema.json#/definitions/LayerId"
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "high",
+            "normal",
+            "low"
+          ]
+        }
+      }
+    },
+    "TrackPublishedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track",
+        "rev"
+      ],
+      "properties": {
+        "track": {
+          "$ref": "common.schema.json#/definitions/Track"
+        },
+        "rev": {
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "TrackUpdatedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_id",
+        "rev"
+      ],
+      "minProperties": 3,
+      "properties": {
+        "track_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "paused": {
+          "type": "boolean"
+        },
+        "orientation": {
+          "$ref": "common.schema.json#/definitions/Orientation"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/Layer"
+          },
+          "maxItems": 3
+        },
+        "rev": {
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "TrackUnpublishedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_id",
+        "reason",
+        "rev"
+      ],
+      "properties": {
+        "track_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "unpublished",
+            "left",
+            "demoted",
+            "moderated",
+            "transport_closed"
+          ]
+        },
+        "rev": {
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "SubscriptionLayerEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "consumer_id",
+        "layer",
+        "reason"
+      ],
+      "properties": {
+        "consumer_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "layer": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/definitions/LayerId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "bandwidth",
+            "visibility",
+            "preference",
+            "publisher"
+          ]
+        }
+      }
+    },
+    "SubscriptionLevelEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level"
+      ],
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      }
+    },
+    "StatsReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transports",
+        "tracks"
+      ],
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "transports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TransportStats"
+          },
+          "maxItems": 4
+        },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrackStats"
+          },
+          "maxItems": 64
+        }
+      }
+    },
+    "TransportStats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transport_id",
+        "rtt_ms",
+        "bytes_sent",
+        "bytes_received"
+      ],
+      "properties": {
+        "transport_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "rtt_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "available_out_bps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "available_in_bps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes_sent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes_received": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "relayed": {
+          "description": "True when going through TURN.",
+          "type": "boolean"
+        }
+      }
+    },
+    "TrackStats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_id",
+        "direction"
+      ],
+      "properties": {
+        "track_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "out",
+            "in"
+          ]
+        },
+        "bitrate_bps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "packet_loss": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "jitter_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "frames_dropped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "freeze_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "layer": {
+          "$ref": "common.schema.json#/definitions/LayerId"
+        }
+      }
+    },
+    "MediaSendLayersEvent": {
+      "description": "Sent to a publisher: send simulcast layers r0..max_layer of this track and switch the rest off (nobody wants them).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_id",
+        "max_layer"
+      ],
+      "properties": {
+        "track_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "max_layer": {
+          "$ref": "common.schema.json#/definitions/LayerId"
+        }
+      }
+    }
+  }
+}

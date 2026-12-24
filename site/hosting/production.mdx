@@ -1,0 +1,105 @@
+---
+title: "Going to production"
+description: "From allez dev to a server for real people."
+---
+
+`allez dev` is open to anyone. For real use, start `allez` without `dev`, and give it its settings.
+
+## 1. Make the secrets
+
+You need one for tokens, one for the Server API and one for webhooks. Make each with:
+
+```bash
+openssl rand -hex 32
+```
+
+## 2. Write the settings
+
+```bash /etc/allez.env
+ALLEZ_LISTEN=127.0.0.1:7880
+ALLEZ_ANNOUNCED_ADDRESS=203.0.113.10
+ALLEZ_TOKEN_SECRET=FIRST_SECRET
+ALLEZ_API_SECRET=SECOND_SECRET
+ALLEZ_LOG_FORMAT=json
+
+ALLEZ_WEBHOOK_URL=https://api.example.com/allez
+ALLEZ_WEBHOOK_SECRET=THIRD_SECRET
+ALLEZ_WEBHOOK_DIR=/var/lib/allez/webhooks
+
+ALLEZ_EGRESS_DIR=/var/lib/allez/egress
+ALLEZ_STORAGE_URL=https://my-bucket.s3.eu-west-1.amazonaws.com
+ALLEZ_STORAGE_REGION=eu-west-1
+ALLEZ_STORAGE_KEY_ID=YOUR_KEY_ID
+ALLEZ_STORAGE_SECRET=YOUR_KEY_SECRET
+```
+
+`ALLEZ_ANNOUNCED_ADDRESS` is your server's public IP address. Leave out the parts you don't use. Let only the user that runs the server read this file.
+
+All settings are in [Server settings](/reference/server-settings).
+
+## 3. Keep it running
+
+On Linux with systemd:
+
+```ini /etc/systemd/system/allez.service
+[Unit]
+Description=allez
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=allez
+EnvironmentFile=/etc/allez.env
+ExecStart=/usr/local/bin/allez
+Restart=always
+StateDirectory=allez
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
+```
+
+## 4. Open the ports
+
+Follow [Ports and network](/hosting/network): a web server with a certificate on 443, and the UDP ports for video.
+
+## 5. Check it
+
+```bash
+curl https://live.example.com/healthz
+```
+
+It answers `ok`. Then join from a phone **on mobile data**, not on your Wi-Fi. That is the real test of the UDP ports.
+
+## Before real people come
+
+- [ ] The server runs without `dev`.
+- [ ] No secret is in an app or a web page. Only your backend makes tokens.
+- [ ] Port 7880, `/metrics` and `/inspect` can't be reached from outside.
+- [ ] A phone on mobile data can watch and go live.
+- [ ] A test recording arrived in your bucket.
+- [ ] Your backend checks the signature of webhooks.
+- [ ] You tried it with as many viewers as you expect.
+
+## Watch it
+
+- **`GET /healthz`** answers `ok` while the server runs.
+- **`GET /metrics`** has the number of live rooms, for Prometheus.
+- **The log** goes to standard output, one JSON object on each line with `ALLEZ_LOG_FORMAT=json`.
+- **The inspector** shows a room as the server sees it. Turn it on with `ALLEZ_INSPECT_SECRET`.
+
+## Restart and update
+
+A restart cuts every live for a few seconds:
+
+- **People come back by themselves,** with their camera and microphone, if the server is up again within 30 seconds.
+- **Chat and shared state start empty.** So do bans, invites and the roles that were changed during the live.
+- **Recordings and streams stop.** With storage, what was recorded is still saved. Start new ones yourself.
+
+So restart when nobody is live. `/metrics` tells you.
+
+## More than one server
+
+Servers don't know about each other. A room lives on one server, and everyone in it must connect to that one. To grow, run several and let your backend choose: give each room a server, and send its address to the app along with the token.
+
+Don't put a load balancer in front that spreads people at random. They would end up in different rooms with the same name.

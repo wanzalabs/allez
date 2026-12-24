@@ -1,0 +1,110 @@
+---
+title: "Flutter: events and types"
+description: "Room events, state and exceptions."
+---
+
+## Events
+
+`room.events` gives a `RoomEvent`, which is a sealed class.
+
+```dart
+room.events.listen((event) {
+  switch (event) {
+    case ParticipantJoined(:final participant):
+      print('${participant.name} is here');
+    case RoomEnded():
+      print('The live is over');
+    default:
+  }
+});
+```
+
+| Event | Fields |
+|---|---|
+| `ConnectionStateChanged` | `state`, `reason?` |
+| `ParticipantJoined`, `ParticipantLeft` | `participant` |
+| `ParticipantReconnecting`, `ParticipantReconnected` | `participant` |
+| `ParticipantUpdated` | `participant`, with the new name or `meta` |
+| `RoleChanged` | `participant`, with the new role |
+| `TrackPublished`, `TrackUpdated`, `TrackUnpublished` | `track` |
+| `ChatMessageReceived` | `message` |
+| `ChatMessageDeleted` | `messageId` |
+| `ChatCleared` | |
+| `SharedStateChanged` | `key`, `entry` (null if deleted) |
+| `InviteReceived` | `invite` |
+| `InviteUpdated` | `inviteId`, `status`, `by?`, `reason?` |
+| `MutedByModerator` | `kind`, `by`, `allowUnmute` |
+| `UnmuteAllowed` | `kind` |
+| `UnmuteAsked` | `kind`, `by` |
+| `Kicked` | `reason?`, `bannedUntil?` |
+| `RoomEnded` | |
+| `LevelChanged` | `level` |
+| `SubscriptionLayerChanged` | `trackId`, `layer?`, `reason`: `bandwidth`, `preference`, `publisher` or `visibility` |
+
+## RoomState
+
+| Field | Type |
+|---|---|
+| `connection` | `LiveConnectionState`: `connecting`, `connected`, `reconnecting` or `disconnected` |
+| `roomId`, `selfId` | `String?` |
+| `startedAt` | `DateTime?`, server time. The room has been live for `room.clock.now().difference(startedAt)` |
+| `capabilities` | `Set<String>` |
+| `participants` | `Map<String, LiveParticipant>`, you included |
+| `tracks` | `Map<String, LiveTrack>` |
+| `shared` | `Map<String, LiveStateEntry>` |
+| `chat` | `List<LiveChatMessage>` |
+| `invites` | `Map<String, LiveInvite>` |
+| `revision` | `int` |
+
+## Types
+
+| Type | Fields |
+|---|---|
+| `LiveParticipant` | `id`, `index`, `name`, `role`, `reconnecting`, `meta` |
+| `LiveTrack` | `id`, `ownerId`, `kind`, `source`, `paused`, `landscape?`, `layers` |
+| `LiveChatMessage` | `id`, `from`, `text`, `sentAt`, `replyTo?`, `mentions` |
+| `LiveStateEntry` | `value`, `revision`, `by` |
+| `LiveInvite` | `id`, `kind`, `from`, `to?`, `message?`, `expiresAt` |
+| `LiveCamera` | `id`, `label`, `facing`: `front`, `back` or `external` |
+| `LiveMicrophone` | `id`, `label` |
+| `RemoteMedia` | `trackId`, `consumerId`, `stream`, `track` |
+| `DataSample` | `from`, `seq`, `ts`, `payload` |
+| `RankedValue` | `user`, `value`: one line of a `topN` ranking |
+
+| Enum | Values |
+|---|---|
+| `LiveRole` | `host`, `cohost`, `audience`, `hidden` |
+| `LiveTrackKind` | `audio`, `video` |
+| `LiveLayer` | `r0` (a quarter), `r1` (half), `r2` (full) |
+| `LivePriority` | `low`, `normal`, `high` |
+| `LiveLevel` | `l0` (best) to `l5` (data only) |
+| `LiveInviteKind` | `request`, `invite` |
+| `LiveInviteStatus` | `accepted`, `refused`, `cancelled`, `timeout`, `failed` |
+
+The parts of a room have types too: `LocalParticipant`, `RoomChat`, `SharedState`, `RoomCohost`, `RoomModeration`, `RoomData`, `RoomLayers`, `RoomQuality` and `RoomSpeakers`. `TokenProvider`, `TileBuilder` and `PlaceholderBuilder` are the functions you pass in.
+
+## Exceptions
+
+Every error is an `AllezException` with a `message`.
+
+| Exception | When |
+|---|---|
+| `ServerException` | The server said no. `code`, `reason?` and `isForbidden` say why. See [Error codes](/reference/errors) |
+| `ConnectionException` | No connection. `closeCode?` |
+| `NotConnectedException` | You called something while not connected |
+| `RequestTimeoutException` | No answer in time |
+| `MediaDeviceException` | No camera or microphone, or no permission (`denied`) |
+| `MediaNegotiationException` | The video connection couldn't be set up |
+
+## Logging
+
+The SDK is silent until you ask:
+
+```dart
+configureAllezLogging(
+  (level, message, {error, stackTrace}) => debugPrint('$level $message'),
+  minLevel: AllezLogLevel.debug,
+);
+```
+
+The function is an `AllezLogSink`. Tokens are removed from the messages. `allezSdkVersion` is exported too.

@@ -1,0 +1,6 @@
+.next/
+next-env.d.ts
+.env
+.env.local
+AGENTS.md
+tsconfig.tsbuildinfo

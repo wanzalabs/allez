@@ -1,0 +1,102 @@
+---
+title: "Web: events and types"
+description: "What the server tells a room, and the shapes it uses."
+---
+
+## Server events
+
+Listen to these on the room by name. Often one of the [room's own events](/reference/web#events) is easier, because it gives you the whole list after each change.
+
+```ts
+room.on("participant.joined", ({ participant }) => console.log(`${participant.name} is here`));
+```
+
+**People**
+
+| Event | Fields |
+|---|---|
+| `participant.joined` | `participant` |
+| `participant.left` | `user_id`, `reason`: `leave`, `timeout`, `kicked` or `replaced` |
+| `participant.updated` | `user_id`, `changes`: the new `name`, `meta` or both |
+| `participant.reconnecting` | `user_id` |
+| `participant.reconnected` | `user_id` |
+| `role.changed` | `user_id`, `role`, `caps`, `by` |
+| `room.counts` | `viewers`, `cohosts` |
+| `room.speakers` | `dominant?`, `speaking` |
+
+**The room and you**
+
+| Event | Fields |
+|---|---|
+| `room.ended` | `reason`: `host_ended`, `api`, `empty_timeout` or `server_ended` |
+| `room.kicked` | `reason?`, `ban_until?` |
+| `media.muted` | `kind`, `by`, `allow_unmute` |
+| `media.unmute_allowed` | `kind` |
+| `media.unmute_asked` | `kind`, `by` |
+| `subscription.level` | `level`, 0 to 5 |
+| `auth.expiring` | `in_ms`. The SDK renews the token by itself |
+
+**Tracks**
+
+| Event | Fields |
+|---|---|
+| `track.published` | `track` |
+| `track.updated` | `track_id`, `paused?`, `orientation?`, `layers?` |
+| `track.unpublished` | `track_id`, `reason`: `unpublished`, `left`, `demoted`, `moderated` or `transport_closed` |
+| `subscription.layer` | `consumer_id`, `layer`, `reason`: `bandwidth`, `visibility`, `preference` or `publisher` |
+| `media.send_layers` | `track_id`, `max_layer`. The SDK follows it |
+
+**Chat, state, invites and outputs**
+
+| Event | Fields |
+|---|---|
+| `chat.message` | A `ChatMessage` |
+| `chat.deleted` | `message_id`, `by` |
+| `chat.cleared` | `by` |
+| `state.changed` | `key`, `value` (`null` if deleted), `rev`, `by` |
+| `invite.created` | `invite` |
+| `invite.updated` | `invite_id`, `status`, `by`, `reason?`, `message?` |
+| `data.batch` | `topic`, `frame`. The SDK reads it. Use `room.data` |
+| `egress.updated` | `egress_id`, `status`, `error?`. Only with `room:record` |
+
+Many also have `rev`, which counts the changes in the room.
+
+## Types
+
+**`Participant`**
+
+| Field | Type | |
+|---|---|---|
+| `user_id` | `string` | |
+| `name` | `string` | |
+| `role` | `Role` | `host`, `cohost`, `audience` or `hidden` |
+| `meta` | `object?` | From their token, or `updateSelf` |
+| `idx` | `number` | A small number for this person, in order of joining |
+| `media` | `{ cam, mic, screen? }` | What they send, as true or false |
+| `tracks` | `string[]` | Their track ids |
+| `joined_at` | `number` | In ms |
+| `reconnecting` | `boolean?` | True while they try to get back |
+
+**`Track`**
+
+| Field | Type | |
+|---|---|---|
+| `track_id` | `string` | |
+| `owner` | `string` | A user id |
+| `kind` | `audio`, `video` or `data` | |
+| `source` | `string` | `camera`, `microphone`, `screen` or `custom` |
+| `paused` | `boolean` | |
+| `orientation` | `portrait` or `landscape`? | |
+| `layers` | `Layer[]?` | The sizes on offer: `id`, `width?`, `height?`, `max_bitrate_bps?`, `max_fps?` |
+
+**`RoomJoinResult`:** `session_id`, `self`, `room`, `server_time`, `resumed`, and what was missed.
+
+## Names to import
+
+Every type of the protocol is exported from `@allez/client`, such as `Participant`, `Track`, `Role`, `ChatMessage` and `RoomPolicy`. So are these:
+
+- **Room:** `RoomOptions`, `RoomEvents`, `FeatureEvents`, `ConnectionState`, `EndReason`, `TokenSource`, `ReconnectOptions`
+- **Tracks:** `PublishOptions`, `CameraOptions`, `DeviceList`, `LocalTrackEvents`, `RemoteTrackEvents`, `SendStats`, `SendCounters`, `Health`, `HealthGrade`
+- **Features:** `Speakers`, `InviteClosed`, `DataSample`, `DataEvents`, `RankedValue`, `HlsDataOptions`, `Scene`, `SceneLayout`, `StageVideo`, `Box`
+- **Constants:** `MAX_CHAT` (200) and `SERVER_SENDER` (`"server"`, the sender of your backend's samples)
+- **Lower level:** `ServerCommand`, `ServerEvent`, `SignalOptions`, `WebSocketConstructor`, `DeviceFactory`, `CborValue`

@@ -1,0 +1,135 @@
+---
+title: "Run a server"
+description: "Build the Allez server and start it on your machine with one command."
+---
+
+The server has a development mode, `allez dev`. It needs no settings: it makes its own secret, finds your network address and prints tokens you can join with.
+
+## What you need
+
+- **Rust** 1.85 or newer
+- **Python** 3.10 or newer, and a C++ compiler. They are used only while building.
+- **ffmpeg**, only if you want to record or stream out. Everything else works without it.
+
+## Build it
+
+<Steps>
+  <Step title="Get the code">
+    ```bash
+    git clone https://github.com/wanzalabs/allez.git
+    ```
+  </Step>
+  <Step title="Build the server">
+    ```bash
+    cd allez/server
+    cargo build --release -p allez-server
+    ```
+
+    The first build downloads and compiles the media engine, so it takes a while.
+
+    If the build says your Python is too old, point it to a newer one and build again:
+
+    ```bash
+    export PYTHON=/path/to/python3
+    ```
+  </Step>
+  <Step title="Start it">
+    ```bash
+    ./target/release/allez dev
+    ```
+  </Step>
+</Steps>
+
+You should see this, after some log lines:
+
+```text
+allez dev is running
+
+  Phones (same Wi-Fi):  ws://192.168.1.5:7880/v0/ws
+  Android emulator:     ws://10.0.2.2:7880/v0/ws
+
+  Room "dev", tokens valid 168 h:
+    host     <a long token>
+    cohost   <a long token>
+    viewer   <a long token>
+
+  Inspector:  http://localhost:7880/inspect
+```
+
+Leave it running. In another terminal, check that it answers:
+
+```bash
+curl http://localhost:7880/healthz
+```
+
+It replies `ok`.
+
+## Which address to use
+
+| Your app runs on | URL |
+|---|---|
+| A browser on the same machine | `ws://localhost:7880/v0/ws` |
+| A phone on the same Wi-Fi | The `Phones` address that the server printed |
+| An Android emulator | `ws://10.0.2.2:7880/v0/ws` |
+
+## Make more tokens
+
+The three printed tokens are for the users `host`, `cohost` and `viewer` in the room `dev`. To make one for someone else:
+
+```bash
+./target/release/allez dev token ann audience --name "Ann"
+```
+
+It prints the token and nothing else. The roles are `host`, `cohost`, `audience` and `hidden`.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--name` | The user id | The name others see |
+| `--room` | `dev` | The room the token is for |
+| `--hours` | `168` | How long it works |
+| `--caps` | All of the role's | A shorter list of capabilities, separated by commas |
+
+In a real app, your backend makes the tokens.
+
+## Options
+
+`allez dev` takes these:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--port` | `7880` | The port for the WebSocket and HTTP |
+| `--room` | `dev` | The room the printed tokens are for |
+| `--hours` | `168` | How long the printed tokens work |
+| `--announce` | Your network address | The address that apps send video to. Set it if the server picks the wrong one |
+
+The server keeps its secret in `~/.allez`, so your tokens still work after a restart. To use another folder, set `ALLEZ_DEV_DIR`.
+
+## Look inside a room
+
+Open `http://localhost:7880/inspect` while people are in a room. The page shows who is there, what they send and receive, their connection, and a timeline of what happened. It is the quickest way to see why something doesn't work.
+
+<Warning>
+  Don't put `allez dev` on the internet. In this mode, anyone who can reach the server can use the inspector and the Server API without a password.
+</Warning>
+
+## If something goes wrong
+
+<AccordionGroup>
+  <Accordion title="People join, but there is no video">
+    Video travels over UDP, on ports 40000 to 40199. A firewall may block them. Also check the address the server printed: if it isn't the one your phone can reach, start the server with `--announce` and the right address.
+  </Accordion>
+  <Accordion title="It says no network was found">
+    The server found no network address, so only apps on the same machine can connect. Join a network and restart it, or use `--announce`.
+  </Accordion>
+  <Accordion title="The port is taken">
+    Start it with `--port` and another number, and use that number in your app too.
+  </Accordion>
+</AccordionGroup>
+
+## Next
+
+<CardGroup cols={3}>
+  <Card title="Web" href="/start/web" />
+  <Card title="React" href="/start/react" />
+  <Card title="Flutter" href="/start/flutter" />
+</CardGroup>

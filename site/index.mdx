@@ -1,0 +1,82 @@
+---
+title: "Introduction"
+description: "Allez gives your app live rooms: video, audio and data, in real time."
+---
+
+Allez is a live video system you run yourself. It has two halves:
+
+- **A server.** One Rust program. People connect to it, and it passes their video, audio and data to everyone else in the room.
+- **SDKs for your app.** One for browsers, one for React, and one for Flutter on Android and iOS.
+
+You can build a live show with viewers, a class, a call between a few people, or any app where people need to see each other and share data as it happens.
+
+## What you get
+
+<CardGroup cols={2}>
+  <Card title="Live video and audio">
+    Camera, microphone and screen sharing on the web; camera and microphone on Flutter. Each viewer gets a quality that fits their screen and their network.
+  </Card>
+  <Card title="Your own data">
+    Send readings, scores or positions many times a second, next to the video, and match them to the picture on screen.
+  </Card>
+  <Card title="Roles">
+    Hosts run the room, co-hosts join them on camera, and the audience watches. The server checks every action.
+  </Card>
+  <Card title="Chat and shared state">
+    Chat, and values that everyone in the room sees and that stay in step.
+  </Card>
+  <Card title="Recording">
+    Record a room and send the file to your own storage.
+  </Card>
+  <Card title="Streaming out">
+    Send the room to YouTube, Twitch, Facebook or any RTMP address, or serve it as HLS.
+  </Card>
+</CardGroup>
+
+## How the parts fit
+
+```mermaid
+flowchart LR
+  B[Your backend] -- "token" --> A[Your app + SDK]
+  A -- "join with the token" --> S[Allez server]
+  S -- "video, audio, data" --> A
+  B -- "Server API" --> S
+  S -- "webhooks" --> B
+```
+
+1. Your backend decides who may join which room, and signs a **token** that says so.
+2. Your app gives that token to the SDK, which connects to the Allez server.
+3. From then on the SDK and the server do the work: sending video, coming back after a dropped connection, and choosing the quality.
+
+Allez has no user accounts. Your backend already knows who your users are, and the token carries that over.
+
+## Start here
+
+<CardGroup cols={2}>
+  <Card title="Core ideas" href="/start/core-ideas">
+    Rooms, roles, tracks and tokens, in a few minutes.
+  </Card>
+  <Card title="Run a server" href="/start/run-a-server">
+    Build the server and start it on your machine.
+  </Card>
+  <Card title="Web quickstart" href="/start/web">
+    A live page in plain TypeScript.
+  </Card>
+  <Card title="React quickstart" href="/start/react">
+    The same page with hooks and components.
+  </Card>
+  <Card title="Flutter quickstart" href="/start/flutter">
+    A live screen for Android and iOS.
+  </Card>
+  <Card title="Example app" href="/start/example-app">
+    A complete live class, to run and to copy from.
+  </Card>
+</CardGroup>
+
+## Before you choose it
+
+Allez is early software. Some things to know now:
+
+- The packages aren't on npm or pub.dev yet. You build them from the repository, and the quickstarts show how.
+- There is no ready-made server download. You build it from source.
+- The wire protocol is version 0, so updates may need the server and the SDKs to change together.

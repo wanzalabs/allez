@@ -1,0 +1,176 @@
+---
+title: "Layouts"
+description: "Arrange the people on screen, the same way for viewers and recordings."
+---
+
+You can place each video yourself, or let the room decide. When the room decides, the host picks a layout, and every viewer, recording and stream shows the same picture. This is called the **scene**.
+
+## The three scenes
+
+| Layout | Shows |
+|---|---|
+| `grid` | Everyone at the same size, up to 9 videos |
+| `spotlight` | One person large, and up to 4 others in a strip beside them |
+| `screen` | The shared screen large, and up to 4 cameras in the strip, the presenter's first |
+
+In portrait, the strip is below. If nobody shares a screen, `screen` looks like `spotlight`. In `spotlight`, the large one is the person in `focus`, or the first host when there is none.
+
+## Show the scene
+
+<CodeGroup>
+
+```tsx React
+import { RoomAudio, SceneStage } from "@allez/react";
+
+function Stage() {
+  return (
+    <div style={{ height: 480 }}>
+      <SceneStage orientation="landscape" />
+      <RoomAudio />
+    </div>
+  );
+}
+```
+
+```dart Flutter
+Widget build(BuildContext context) => LiveSceneStage(room: room, landscape: true);
+```
+
+</CodeGroup>
+
+Without an orientation, the stage takes the shape of the first host's camera. Both show your own camera too.
+
+In plain TypeScript, `arrangeScene` gives you the boxes and you place the elements:
+
+```ts
+import { arrangeScene, parseScene, SCENE_KEY, type StageVideo } from "@allez/client";
+
+function boxes() {
+  const scene = parseScene(room.sharedState.get(SCENE_KEY)?.value);
+  const people = [...room.participants.values()].sort((a, b) => a.idx - b.idx);
+  const videos: StageVideo[] = people.flatMap((person) =>
+    [...room.tracks.values()]
+      .filter((track) => track.owner === person.user_id && track.kind === "video")
+      .sort((a, b) => Number(a.source === "screen") - Number(b.source === "screen"))
+      .map((track) => ({
+        id: track.track_id,
+        owner: person.user_id,
+        screen: track.source === "screen",
+        host: person.role === "host",
+      })),
+  );
+  // Each box is [x, y, width, height], from 0 to 1.
+  return arrangeScene(scene, videos, true);
+}
+```
+
+Work it out again on the events `sharedState`, `participants` and `tracks`.
+
+## Change the scene
+
+The scene is a key in the [shared state](/guides/chat-and-state), called `scene`. Hosts can change it. Anyone else needs the capability `state:write:scene`.
+
+<CodeGroup>
+
+```ts Web
+await room.sharedState.update("scene", () => ({ layout: "spotlight", focus: "ann" }));
+```
+
+```tsx React
+import { useScene } from "@allez/react";
+
+function LayoutPicker() {
+  const { scene, setScene } = useScene();
+  return (
+    <>
+      {(["grid", "spotlight", "screen"] as const).map((layout) => (
+        <button key={layout} disabled={scene.layout === layout} onClick={() => void setScene({ layout })}>
+          {layout}
+        </button>
+      ))}
+    </>
+  );
+}
+```
+
+```dart Flutter
+const scene = Scene(SceneLayout.spotlight, focus: 'ann');
+await room.shared.update(sceneKey, (_) => scene.toJson());
+```
+
+</CodeGroup>
+
+A value that the SDK doesn't understand is shown as a grid, so a mistake never leaves an empty stage.
+
+Recordings and streams follow the scene when you start them with `"layout": "scene"`. See [Recording](/guides/recording) and [Streaming out](/guides/streaming).
+
+## Follow the scene in your own design
+
+Your app can keep its own look and still follow the host's choice. Read the scene, and decide what is large. This one shows the person in the spotlight, else a shared screen, else the host:
+
+```dart Flutter
+class LessonStage extends StatelessWidget {
+  const LessonStage({required this.room, super.key});
+
+  final LiveRoom room;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: room.state,
+    builder: (context, state, _) {
+      final scene = Scene.parse(state.shared[sceneKey]?.value);
+
+      final screen = state.tracks.values
+          .where((track) => track.source == 'screen' && !track.paused)
+          .firstOrNull;
+      if (screen != null && scene.layout != SceneLayout.spotlight) {
+        return RemoteVideoView(
+          key: ValueKey(screen.id),
+          room: room,
+          trackId: screen.id,
+        );
+      }
+
+      final spotlit = scene.layout == SceneLayout.spotlight
+          ? state.participants[scene.focus]
+          : null;
+      final host = state.participants.values
+          .where((person) => person.role == LiveRole.host)
+          .firstOrNull;
+      final large = spotlit ?? host;
+      return large == null
+          ? const SizedBox()
+          : LiveParticipantTile(
+              key: ValueKey(large.id),
+              room: room,
+              participantId: large.id,
+            );
+    },
+  );
+}
+```
+
+Leave `cover` off for a shared screen, so that its edges aren't cut. The [example app](/start/example-app) does this for a whole class, with the others in small tiles.
+
+In React, `useScene` gives you the same scene.
+
+## Your own arrangement
+
+For a viewer to choose their own layout, don't use the scene. Place the tracks yourself.
+
+- **Web and React:** use `attach` or `VideoTrack` in any layout. The size of each element decides the quality that is sent.
+- **Flutter:** three widgets are ready:
+
+| Widget | Shows |
+|---|---|
+| `LiveGrid` | Everyone on camera, up to 9 at once |
+| `LiveStage` | One person large with the others in a strip. With `followSpeaker: true` it follows who is talking |
+| `LiveParticipantTile` | One person, with their name, a muted mark and a ring while they speak |
+
+```dart
+Widget build(BuildContext context) => LiveStage(
+  room: room,
+  followSpeaker: true,
+  side: StripSide.right,
+);
+```

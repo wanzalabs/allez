@@ -1,0 +1,96 @@
+---
+title: "Core ideas"
+description: "Rooms, people, roles, tracks and tokens."
+---
+
+Five words cover most of Allez.
+
+## Room
+
+A room has an id that you choose, such as `lesson-42`.
+
+- **Starting:** you don't have to create a room. It starts when the first person joins. Your backend can also create it first, with its own rules, and you can set the server to allow only those.
+- **Ending:** a room ends when a host ends it, when your backend ends it, or after it has been empty for 60 seconds. You can change that time.
+- **What's inside:** the people, their tracks, the chat, the shared state and the data topics. All of it lives in the server's memory and goes away when the room ends. Your backend can keep a history through webhooks.
+
+By default a room holds up to 300 people. Up to 13 of them can be on camera: one host and 12 co-hosts. These are settings, called the **room policy**.
+
+## Person and role
+
+Everyone in a room has a **user id** from your app, a **name**, and a **role**.
+
+| Role | For | Can do |
+|---|---|---|
+| `host` | Whoever runs the room | Publish, chat, moderate, invite co-hosts, record, end the room |
+| `cohost` | Guests on camera | Publish and chat |
+| `audience` | Viewers | Watch and chat |
+| `hidden` | Bots and observers | Watch only, without anyone in the room knowing |
+
+Each role is a set of permissions, called **capabilities**, such as `publish:video` or `chat:send`. A token can give someone fewer than their role has. The server checks them on every request, so hiding a button in your app is only for looks.
+
+A role can change during the room. A viewer who becomes a co-host can turn on their camera without joining again.
+
+<Note>
+  A user id can be in a room once. If the same person joins again from the **same device**, the new connection replaces the old one. From **another device**, the join is refused while the first one is connected. Give each person their own user id.
+</Note>
+
+## Track
+
+A track is one stream that someone sends: a camera, a microphone, a screen or a data topic.
+
+The SDKs subscribe to every audio and video track for you, unless you turn that off.
+
+A camera is sent in three sizes at once. The server gives each viewer the one that fits the size of the video on their screen and the speed of their network. A video that nobody can see isn't sent to them at all.
+
+## Token
+
+A token is a JWT that your backend signs, with a secret that only it and the Allez server know. It says who may join which room, with which role.
+
+```json
+{
+  "iss": "my-app",
+  "sub": "user-123",
+  "name": "Ann",
+  "room": "lesson-42",
+  "role": "host",
+  "iat": 1767225600,
+  "exp": 1767229200
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `iss` | Who made the token: a name for your app |
+| `sub` | The user id |
+| `name` | The name others see (optional; the user id if missing) |
+| `room` | The room id |
+| `role` | `host`, `cohost`, `audience` or `hidden` |
+| `caps` | A shorter list of capabilities (optional) |
+| `iat`, `exp` | Unix seconds |
+
+<Warning>
+  Never put the secret in your app or your web page. Anyone who has it can make a host token for any room.
+</Warning>
+
+Tokens can be short. The SDKs ask your app for a new one before the old one runs out, as long as you give them a function that fetches one.
+
+## Data
+
+Besides video and audio, a room carries three kinds of data. Pick by what you need:
+
+| | Good for | How it works |
+|---|---|---|
+| **Chat** | Messages from people | The server keeps the latest ones, so people who join late see them |
+| **Shared state** | Values everyone must agree on, such as the current slide | A key and a value. Two people changing it at once can't overwrite each other by accident |
+| **Data topics** | Many small updates, such as a heart rate or a score | You declare the topic in the room policy, with its limits. Fast, and can be matched to the video |
+
+## What happens when a connection drops
+
+The SDK reconnects by itself. The server holds the person's place for 30 seconds, and others see them as *reconnecting*, not as gone. When they come back they keep their role, and the SDK publishes their camera and microphone again.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Run a server" href="/start/run-a-server">Start one on your machine.</Card>
+  <Card title="Web quickstart" href="/start/web">Put two people in a room.</Card>
+</CardGroup>

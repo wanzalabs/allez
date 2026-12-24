@@ -1,0 +1,104 @@
+---
+title: "Web: chat, state and data"
+description: "What is on a room besides its tracks."
+---
+
+A method that isn't allowed fails with a [`ServerError`](/reference/errors) with the code `forbidden`.
+
+## Chat
+
+`room.chat`. See the [guide](/guides/chat-and-state).
+
+| Member | Returns | |
+|---|---|---|
+| `messages` | `readonly ChatMessage[]` | The latest 200, oldest first |
+| `send(text, { replyTo?, mentions? }?)` | `Promise<string>` | Sends, and gives the message's id |
+| `loadOlder(limit = 50)` | `Promise<boolean>` | Loads up to 100 older ones. True if there are still more |
+| `delete(messageId)` | `Promise<void>` | Needs `chat:moderate` |
+| `clear()` | `Promise<void>` | Needs `chat:moderate` |
+
+A `ChatMessage` has `message_id`, `from`, `text`, `ts`, `reply_to?` and `mentions?`.
+
+## Shared state
+
+`room.sharedState`. See the [guide](/guides/chat-and-state#shared-state).
+
+| Member | Returns | |
+|---|---|---|
+| `values` | `ReadonlyMap<string, StateEntry>` | Every key |
+| `get(key)` | `StateEntry?` | |
+| `set(key, value, ifRev?)` | `Promise<number>` | Writes, and gives the new revision. To change an existing key, pass its `rev` |
+| `update(key, change, maxAttempts = 5)` | `Promise<number>` | Reads, changes and writes, and tries again if someone was faster |
+| `delete(key, ifRev?)` | `Promise<void>` | |
+
+A `StateEntry` has `value`, `rev` and `by`.
+
+## Co-hosts
+
+`room.cohost`. See the [guide](/guides/co-hosts).
+
+| Member | Returns | |
+|---|---|---|
+| `invites` | `ReadonlyMap<string, Invite>` | Open requests and invites that you can see |
+| `request(message?)` | `Promise<string>` | A viewer asks. Gives the invite's id |
+| `invite(userId, message?)` | `Promise<string>` | Needs `invite` |
+| `accept(inviteId)` | `Promise<InviteStatus>` | `accepted`, or `failed` if there is no free place |
+| `refuse(inviteId)` | `Promise<InviteStatus>` | |
+| `cancel(inviteId)` | `Promise<InviteStatus>` | Takes back your own |
+| `stepDown()` | `Promise<void>` | A co-host goes back to watching |
+
+An `Invite` has `invite_id`, `kind` (`cohost_request` or `cohost_invite`), `from`, `to?`, `message?`, `status`, `created_at` and `expires_at`.
+
+## Moderation
+
+`room.moderation`. See the [guide](/guides/moderation).
+
+| Method | |
+|---|---|
+| `setRole(userId, role)` | To `cohost` or `audience` |
+| `kick(userId, { reason?, banMs? }?)` | Without `banMs` they can come back at once |
+| `mute(userId, kind, allowUnmute = false)` | `audio`, or `video` for the camera and screen |
+| `muteAll(kind, roles?, allowUnmute = false)` | `roles` is `["cohost", "audience"]` unless you say otherwise |
+| `askUnmute(kind, userId?)` | Without `userId`: everyone who has it off, but the hosts |
+| `endRoom()` | Needs `room:end` |
+
+All return `Promise<void>`. All but `endRoom` need `moderate`.
+
+## Data
+
+`room.data`. See the [guide](/guides/data).
+
+| Member | Returns | |
+|---|---|---|
+| `publish(topic)` | `Promise<DataPublisher>` | Starts sending on a topic |
+| `subscribe(topic, listener)` | `() => void` | Hears every sample. Call what it returns to stop |
+| `latest(topic)` | `ReadonlyMap<string, DataSample>` | The newest sample of each sender |
+| `aggregates(topic)` | `Record<string, unknown>` | What the server works out, such as `avg:bpm` |
+| `at(topic, ms)` | `ReadonlyMap<string, DataSample>` | Each sender's sample at that server time, within the last 10 seconds |
+| `atFrame(topic, trackId)` | `Promise<ReadonlyMap<string, DataSample>>` | Each sender's sample for the [picture on screen](/guides/data-in-sync) |
+| `on("latest", …)` | `() => void` | `{ topic, latest }` when a sample arrives |
+| `on("aggregates", …)` | `() => void` | `{ topic, values }` when they change |
+
+**`DataPublisher`:** `topic`, `send(payload)`, `close()`, and `overChannel`, which is true while samples go over WebRTC.
+
+**`DataSample`:** `from` (a user id, or `server`), `seq`, `ts` (when it was taken, in server time) and `payload`.
+
+**`RankedValue`:** `{ user, value }`, one line of a `topN` ranking.
+
+## HlsData
+
+For viewers of an HLS stream, who aren't in the room. See the [guide](/guides/data-in-sync#over-hls).
+
+```ts
+import { HlsData } from "@allez/client";
+
+const hlsData = new HlsData("https://live.example.com/hls/eg_0f3a/index.m3u8", { everyMs: 2000 });
+const stopReading = hlsData.start();
+```
+
+| Member | Returns | |
+|---|---|---|
+| `new HlsData(url, { everyMs? }?)` | | Reads the playlist every 2000 ms unless you say otherwise |
+| `start()` | `() => void` | Starts reading. Call what it returns to stop |
+| `read(playlist)` | `void` | Takes a playlist that you fetched yourself, instead of `start` |
+| `at(topic, playing)` | `ReadonlyMap<string, DataSample>` | Each sender's sample at the moment on screen. `playing` is the date your player gives |

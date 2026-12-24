@@ -1,0 +1,168 @@
+---
+title: "Co-hosts"
+description: "Bring a viewer on camera, and back again."
+---
+
+A viewer can become a co-host during the live. They keep their place in the room and don't join again. There are two ways: they ask, or the host invites them.
+
+## A viewer asks
+
+<CodeGroup>
+
+```ts Web
+await room.cohost.request("I have a question");
+
+room.on("role.changed", async (event) => {
+  if (event.user_id !== room.self?.user_id || event.role !== "cohost") return;
+  await room.publish(await captureCamera());
+  await room.publish(await captureMicrophone());
+});
+```
+
+```dart Flutter
+await room.cohost.request(message: 'I have a question');
+
+room.events.listen((event) async {
+  if (event case RoleChanged(participant: LiveParticipant(:final id, role: LiveRole.cohost)) when id == room.state.value.selfId) {
+    await room.local.publishCamera();
+    await room.local.publishMicrophone();
+  }
+});
+```
+
+</CodeGroup>
+
+The camera doesn't start by itself. Your app starts it when the role changes, as above.
+
+The host sees the request and answers:
+
+<CodeGroup>
+
+```ts Web
+room.on("invites", (invites) => {
+  for (const invite of invites.values()) {
+    if (invite.kind === "cohost_request") console.log(invite.from, invite.message, invite.invite_id);
+  }
+});
+
+const status = await room.cohost.accept(inviteId); // or refuse(inviteId)
+if (status === "failed") console.log("There are already enough co-hosts");
+```
+
+```tsx React
+import { useInvites, useRoom } from "@allez/react";
+
+function Requests() {
+  const room = useRoom();
+  const requests = useInvites().filter((i) => i.kind === "cohost_request");
+  return (
+    <ul>
+      {requests.map((r) => (
+        <li key={r.invite_id}>
+          {r.from}
+          <button onClick={() => void room.cohost.accept(r.invite_id)}>Accept</button>
+          <button onClick={() => void room.cohost.refuse(r.invite_id)}>Refuse</button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+```dart Flutter
+for (final invite in room.cohost.invites.value.values) {
+  if (invite.kind == LiveInviteKind.request) print('${invite.from}: ${invite.message}');
+}
+
+final status = await room.cohost.accept(inviteId); // or refuse(inviteId)
+if (status == LiveInviteStatus.failed) print('There are already enough co-hosts');
+```
+
+</CodeGroup>
+
+## A host invites
+
+<CodeGroup>
+
+```ts Web
+await room.cohost.invite("ann", "Join me on camera?");
+```
+
+```dart Flutter
+await room.cohost.invite('ann', message: 'Join me on camera?');
+```
+
+</CodeGroup>
+
+The viewer gets an invite of the kind `cohost_invite` in the same list, and accepts or refuses it the same way.
+
+## How an invite ends
+
+Whoever could see it is told how it ended, with the event `inviteClosed` (web) or `InviteUpdated` (Flutter).
+
+| Status | Meaning |
+|---|---|
+| `accepted` | The viewer is now a co-host |
+| `refused` | The other side said no |
+| `cancelled` | The sender took it back, or one of them left |
+| `timeout` | Nobody answered within 60 seconds |
+| `failed` | It was accepted, but there is no free place |
+
+## Move someone directly
+
+A host can change a role without asking. The person's app starts the camera on the role change, as before.
+
+<CodeGroup>
+
+```ts Web
+await room.moderation.setRole("ann", "cohost");
+await room.moderation.setRole("ann", "audience"); // and back
+```
+
+```dart Flutter
+await room.moderation.setRole('ann', LiveRole.cohost);
+await room.moderation.setRole('ann', LiveRole.audience); // and back
+```
+
+</CodeGroup>
+
+## Go back to watching
+
+A co-host can stop being one without asking anybody:
+
+<CodeGroup>
+
+```ts Web
+await room.cohost.stepDown();
+```
+
+```dart Flutter
+await room.cohost.stepDown();
+```
+
+</CodeGroup>
+
+To go on camera again they ask with `request`. In a room with `cohost_mode: "open"` that is accepted at once, so people can move between watching and joining as they like.
+
+When a co-host becomes a viewer, the server stops their camera, microphone and screen at once.
+
+## Rules of the room
+
+These are in the room policy:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `max_cohosts` | `12` | How many co-hosts there can be, up to 50 |
+| `invite_timeout_ms` | `60000` | How long an invite waits for an answer |
+| `cohost_mode` | `request_approve` | Who can start. See below |
+
+| `cohost_mode` | Viewers can ask | Hosts can invite |
+|---|:-:|:-:|
+| `closed` | | |
+| `invite_only` | | ✓ |
+| `request_approve` | ✓ | ✓ |
+| `open` | ✓, and it is accepted at once | ✓ |
+
+<Note>
+  If the viewer's token has a `caps` list, it must also name `publish:video`, `publish:audio` and `publish:screen`, or they can't publish as a co-host. See [Roles and permissions](/guides/roles).
+</Note>

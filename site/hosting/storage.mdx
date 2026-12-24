@@ -1,0 +1,56 @@
+---
+title: "Storage"
+description: "A bucket for recordings, and the folders on the server."
+---
+
+## The bucket
+
+Recordings go to a bucket of yours: AWS S3, Cloudflare R2, MinIO, or any other that speaks the S3 protocol. Allez has no storage of its own.
+
+| Storage | `ALLEZ_STORAGE_URL` | `ALLEZ_STORAGE_REGION` |
+|---|---|---|
+| AWS S3 | `https://my-bucket.s3.eu-west-1.amazonaws.com` | The bucket's region |
+| Cloudflare R2 | `https://ACCOUNT.r2.cloudflarestorage.com/my-bucket` | `auto` |
+| MinIO | `https://minio.example.com/my-bucket` | `us-east-1`, unless you changed it |
+
+The URL names the bucket. The key goes in `ALLEZ_STORAGE_KEY_ID` and `ALLEZ_STORAGE_SECRET`. On AWS it needs only this:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:GetObject", "s3:AbortMultipartUpload"],
+      "Resource": "arn:aws:s3:::my-bucket/*"
+    }
+  ]
+}
+```
+
+- **Keep the bucket private.** The Server API hands out links that work for one hour.
+- **Delete what you don't need.** Allez never deletes a recording from your bucket. Use a lifecycle rule of your storage.
+- **Clean up broken uploads.** Add a lifecycle rule that removes unfinished multipart uploads after a day or so.
+
+Each recording is a folder:
+
+```text
+default/eg_0f3a/composite.mp4
+default/eg_0f3a/recording.json
+```
+
+`recording.json` holds the same as the [`egress.ended` webhook](/guides/webhooks). `default` is the [project](/reference/server-settings#several-projects).
+
+## Folders on the server
+
+| Setting | Holds | If it is lost |
+|---|---|---|
+| `ALLEZ_EGRESS_DIR` | Recordings until they are uploaded, and the last seconds of HLS streams | Recordings that weren't uploaded yet are gone |
+| `ALLEZ_WEBHOOK_DIR` | Events that your backend hasn't received yet | Those events are gone |
+| `ALLEZ_USAGE_DIR` | The usage log, if you turned it on | The log is gone |
+
+Put them on a disk that survives a restart. In a container, that means a volume.
+
+**How much space.** A composite recording and a track recording are both around 1 GB an hour for each video, and often less. Leave room for all recordings that run at the same time, and for a day of them in case the storage is down.
+
+Rooms, chat and shared state are only in memory. There is nothing to back up.

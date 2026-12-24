@@ -1,0 +1,153 @@
+---
+title: "Chat and shared state"
+description: "Messages from people, and values that everyone sees."
+---
+
+## Chat
+
+Hosts, co-hosts and viewers can all send messages. Each message comes back to everyone from the server, the sender included, so all see the same order.
+
+<CodeGroup>
+
+```ts Web
+room.on("chat", (messages) => {
+  for (const message of messages) console.log(message.from, message.text);
+});
+
+await room.chat.send("Hello!");
+```
+
+```tsx React
+import { useChat } from "@allez/react";
+
+function Chat() {
+  const { messages, chat } = useChat();
+  return (
+    <>
+      {messages.map((m) => (
+        <p key={m.message_id}>
+          <b>{m.from}</b> {m.text}
+        </p>
+      ))}
+      <button onClick={() => void chat.send("Hello!")}>Say hello</button>
+    </>
+  );
+}
+```
+
+```dart Flutter
+room.chat.messages.addListener(() {
+  for (final message in room.chat.messages.value) {
+    print('${message.from}: ${message.text}');
+  }
+});
+
+await room.chat.send('Hello!');
+```
+
+</CodeGroup>
+
+`from` is a user id. Look up the name in the participants, and keep it for people who leave.
+
+**Replies and mentions:**
+
+<CodeGroup>
+
+```ts Web
+await room.chat.send("Good question, @Ann", { replyTo: messageId, mentions: ["ann"] });
+```
+
+```dart Flutter
+await room.chat.send('Good question, @Ann', replyTo: messageId, mentions: ['ann']);
+```
+
+</CodeGroup>
+
+**Older messages:** a person who joins gets the latest 50. `loadOlder()` gets more, and says whether there are still older ones.
+
+**Moderators** can delete a message with `chat.delete(messageId)`, or all of them with `chat.clear()`. That needs `chat:moderate`, which hosts have.
+
+### Limits
+
+| | |
+|---|---|
+| Length of a message | 1000 characters |
+| Mentions in a message | 20 |
+| Messages the server keeps per room | 500 |
+| Messages the SDK keeps | The latest 200 |
+| Speed | 5 at once, then 2 a second for each person |
+
+If the connection drops while sending, the SDK sends the message again after reconnecting. It never appears twice.
+
+<Note>
+  The chat lives in the room, and goes away when the room ends. To keep it, have your app save the messages. There is no webhook for chat.
+</Note>
+
+## Shared state
+
+Shared state is a small set of keys and values that everyone sees. Someone who joins late gets the current values. Use it for the current slide, a poll, or whether questions are open.
+
+<CodeGroup>
+
+```ts Web
+await room.sharedState.update("slide", () => ({ number: 4 }));
+
+room.on("sharedState", ({ key, entry }) => console.log(key, entry?.value));
+console.log(room.sharedState.get("slide")?.value);
+```
+
+```tsx React
+import { useSharedState } from "@allez/react";
+
+function Slide() {
+  const { entry, state } = useSharedState("slide");
+  const number = (entry?.value as { number: number } | undefined)?.number ?? 1;
+  return <button onClick={() => void state.update("slide", () => ({ number: number + 1 }))}>Slide {number}</button>;
+}
+```
+
+```dart Flutter
+await room.shared.update('slide', (_) => {'number': 4});
+
+room.shared.values.addListener(() => print(room.shared['slide']?.value));
+```
+
+</CodeGroup>
+
+### Two people at once
+
+`update` reads the value, changes it and writes it. If someone else changed the key in between, it tries again with the newer value. So this counter never loses a vote:
+
+```ts
+await room.sharedState.update("votes", (old) => ((old as number | undefined) ?? 0) + 1);
+```
+
+`set` writes without trying again. A new key needs nothing extra. To change an existing key, pass its current revision. If it is out of date, or missing, the write fails with the code `conflict`:
+
+```ts
+const entry = room.sharedState.get("slide");
+await room.sharedState.set("slide", { number: 5 }, entry?.rev);
+```
+
+### Who may write
+
+Hosts can write every key. Give others one key at a time with `state:write:<key>` in their token's [`caps`](/guides/roles). Everyone can read everything.
+
+Your backend can write too, without joining and without a revision:
+
+```bash
+curl -X PATCH "http://localhost:7880/v0/rooms/dev/state" \
+  -H "content-type: application/json" \
+  -d '{"set":{"slide":{"number":4}},"delete":["poll"]}'
+```
+
+### Limits
+
+| | |
+|---|---|
+| A value | 8 KB as JSON. Any JSON but `null` |
+| Keys in a room | 32 |
+| All values together | 32 KB |
+| Speed | 10 writes a second for each person |
+
+For anything faster, use a [data topic](/guides/data).

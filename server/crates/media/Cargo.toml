@@ -1,0 +1,25 @@
+[package]
+name = "allez-media"
+description = "Allez media port (traits) + adapters: mediasoup (feature) and an in-memory fake"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+default = []
+mediasoup = ["dep:mediasoup", "dep:serde", "dep:tokio", "dep:tracing"]
+
+[dependencies]
+mediasoup = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, optional = true }
+tracing = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time"] }
+
+[lints]
+workspace = true

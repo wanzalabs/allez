@@ -1,0 +1,64 @@
+---
+title: "Limits"
+description: "How much fits, and what you can change."
+---
+
+"Policy" means you can change it in the [room policy](/reference/room-policy). The others are fixed.
+
+## Rooms
+
+| | Limit | Change it |
+|---|---|---|
+| People in a room | 300 | Policy, `max_participants` |
+| Co-hosts at once | 12 | Policy, `max_cohosts` |
+| An empty room stays | 60 seconds | Policy, `empty_timeout_ms` |
+| A lost connection keeps its place | 30 seconds | |
+| After a room was ended, its id refuses joins | 60 seconds | |
+| Servers for one room | 1 | |
+
+## Chat, shared state and names
+
+| | Limit | Change it |
+|---|---|---|
+| A chat message | 1000 characters, 20 mentions | |
+| Chat messages kept | 500 for each room | |
+| Chat messages a new person gets | 50 | Policy, `chat_history` |
+| Chat speed | 2 a second for each person, 5 at once | |
+| Keys in the shared state | 32 | |
+| One value, all values | 8 KB, 32 KB | |
+| `updateSelf` | A name of 100 characters, `meta` of 2 KB, 5 a second | |
+| Writes to the shared state | 10 a second for each person | |
+
+## Data
+
+| | Limit | Change it |
+|---|---|---|
+| Size of a sample | 512 bytes, up to 4096 | Policy, `max_bytes` |
+| Samples from each sender | What the topic allows, up to 60 a second | Policy, `rate_in_hz` |
+| Samples in one request from your backend | 500 | |
+
+## Video, recordings and streams
+
+| | Limit |
+|---|---|
+| Sizes of a camera | 3 |
+| Videos in a grid, on screen or recorded | 9 |
+| Microphones in a composite recording | 16 |
+| Composite, RTMP and HLS | 720p, 25 frames a second |
+| A link to a stored recording | Works for 1 hour |
+
+## Tokens and webhooks
+
+| | Limit |
+|---|---|
+| A secret | At least 32 characters |
+| A backend token | Works for 10 minutes at most |
+| Your webhook's answer | Within 10 seconds |
+| A webhook is tried again | For 24 hours |
+
+## Not there yet
+
+- One room over several servers
+- Moving a live room to another server
+- Ready-made downloads, container images and packages on npm or pub.dev
+- In Flutter: sharing the screen, and reading data from an HLS stream

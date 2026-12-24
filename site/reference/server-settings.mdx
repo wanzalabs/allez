@@ -1,0 +1,146 @@
+---
+title: "Server settings"
+description: "Every environment variable of the server."
+---
+
+The server reads these when it starts. If one is wrong, it stops and says which. Without `dev`, only two are always needed: `ALLEZ_TOKEN_SECRET` and `ALLEZ_ANNOUNCED_ADDRESS`.
+
+[`allez dev`](/start/run-a-server) sets the network and the token secret by itself. The other settings on this page work there too.
+
+## Network
+
+| Variable | Default | |
+|---|---|---|
+| `ALLEZ_LISTEN` | `0.0.0.0:7880` | Where HTTP and WebSocket listen (TCP) |
+| `ALLEZ_ANNOUNCED_ADDRESS` | Required, unless `ALLEZ_RTC_IP` is set | The address that people's devices use to reach the server for video and sound |
+| `ALLEZ_RTC_IP` | `0.0.0.0` | The local address for video and sound |
+| `ALLEZ_RTC_PORTS` | `40000-40199` | Ports for video and sound. Each worker takes one, so there must be at least as many as workers |
+| `ALLEZ_WORKERS` | The number of CPU cores | Processes that carry the video, about one core each |
+
+## Sign in
+
+| Variable | Default | |
+|---|---|---|
+| `ALLEZ_TOKEN_SECRET` | Required | Signs [tokens](/guides/tokens). At least 32 characters |
+| `ALLEZ_API_SECRET` | None | For the [Server API](/reference/server-api). At least 32 characters. Without it, only backend tokens work |
+| `ALLEZ_INSPECT_SECRET` | None | Turns on the [inspector](/reference/server-api#inspector). At least 32 characters |
+| `ALLEZ_KEYS_FILE` | None | More token keys, see [Several projects](#several-projects) |
+
+## Rooms
+
+| Variable | Default | |
+|---|---|---|
+| `ALLEZ_POLICY` | None | A JSON file with the [policy](/reference/room-policy) of every room |
+| `ALLEZ_LADDER` | On | `off` stops lowering the [quality](/guides/connection#quality-for-each-viewer) on slow connections. For comparing only |
+
+## Recordings and streams
+
+| Variable | Default | |
+|---|---|---|
+| `ALLEZ_EGRESS_DIR` | None | The folder to work in. Without it, recordings and streams are off |
+| `ALLEZ_FFMPEG` | `ffmpeg` | Where ffmpeg is. If it isn't found, recordings and streams are off |
+| `ALLEZ_STORAGE_URL` | None | The full address of your bucket |
+| `ALLEZ_STORAGE_REGION` | `us-east-1` | |
+| `ALLEZ_STORAGE_KEY_ID` | Required with the URL | |
+| `ALLEZ_STORAGE_SECRET` | Required with the URL | |
+
+## Webhooks
+
+| Variable | Default | |
+|---|---|---|
+| `ALLEZ_WEBHOOK_URL` | None | Where to send [events](/guides/webhooks) |
+| `ALLEZ_WEBHOOK_SECRET` | Required with the URL | Signs them. At least 32 characters |
+| `ALLEZ_WEBHOOK_DIR` | Required with the URL | A folder for events that wait |
+| `ALLEZ_APP_ID` | `default` | Sent as `app` in every event |
+
+## TURN
+
+TURN relays help people whose network blocks a direct connection. The server doesn't include one. It gives people the address and a password for yours.
+
+| Variable | Default | |
+|---|---|---|
+| `ALLEZ_TURN_URLS` | None | Addresses with commas between them, starting with `turn:` or `turns:` |
+| `ALLEZ_TURN_SECRET` | Required with the URLs | The secret you share with the TURN server |
+| `ALLEZ_TURN_TTL_SECS` | `43200` | How long a password works: 12 hours |
+
+## Log and usage
+
+| Variable | Default | |
+|---|---|---|
+| `ALLEZ_LOG_FORMAT` | `pretty` | `json` for log collectors |
+| `RUST_LOG` | `info,allez=debug` | How much to log |
+| `ALLEZ_USAGE_DIR` | None | Writes how much each room used, as one JSON line a minute, in `PROJECT/YYYY-MM-DD.jsonl` |
+
+A usage line has `room`, `from_ms`, `to_ms`, `video_minutes`, `audio_minutes`, `data_minutes`, `egress_minutes`, `bytes_out` and `last`.
+
+## Dev server
+
+| Variable | Default | |
+|---|---|---|
+| `ALLEZ_DEV_DIR` | `~/.allez` | Where the dev server keeps its secret, recordings and events |
+
+## Several projects
+
+One server can serve several apps that can't see each other. Each is a **project**, with its own keys, rooms and webhooks. `ALLEZ_KEYS_FILE` is a JSON file:
+
+```json keys.json
+{
+  "keys": [
+    { "project": "school", "kid": "school-1", "secret": "AT_LEAST_32_CHARACTERS" }
+  ],
+  "projects": [
+    {
+      "id": "school",
+      "webhook_url": "https://school.example.com/allez",
+      "webhook_secret": "AT_LEAST_32_CHARACTERS"
+    }
+  ]
+}
+```
+
+A token picks its project with `kid` in its header. A token without a `kid` belongs to the project `default`, whose key is `ALLEZ_TOKEN_SECRET`. A project can have several keys, so you can change them without a break.
+
+`ALLEZ_API_SECRET` reaches only the rooms of `default`. For other projects, use backend tokens. Recordings of every project go to `ALLEZ_STORAGE_URL`, each project in its own folder. With buckets from a database, below, every project but `default` needs its own.
+
+## Settings from a database
+
+If you run a control panel with a Postgres database, the server can follow it, so changes work without a restart. This is advanced: your database must have the views and functions named here. Several of them can use the same database.
+
+**The server reads:**
+
+| Variable | From | What |
+|---|---|---|
+| `ALLEZ_KEYS_DATABASE_URL` | View `allez_keys (kid, project, secret)` | Token keys |
+| `ALLEZ_ROOM_DEFAULTS_DATABASE_URL` | View `allez_room_defaults (project, policy)` | Each project's room policy |
+| `ALLEZ_LIMITS_DATABASE_URL` | View `allez_limits (project, quota, max_participants, max_rooms, max_egress)` | How much each project can use at once |
+| `ALLEZ_BUCKETS_DATABASE_URL` | View `allez_buckets (id, project, url, region, prefix, key_id, secret, in_use)` | Each project's storage |
+
+After a change, run `NOTIFY` with the view's name.
+
+**The server writes,** by calling a function with one `jsonb` list:
+
+| Variable | Function | What |
+|---|---|---|
+| `ALLEZ_SESSIONS_DATABASE_URL` | `allez_record_events` | What happens in each room |
+| `ALLEZ_RECORDINGS_DATABASE_URL` | `allez_record_recordings` | Recordings and streams |
+| `ALLEZ_USAGE_DATABASE_URL` | `allez_record_usage` | What each room used |
+| `ALLEZ_API_LOG_DATABASE_URL` | `allez_record_requests` | Requests to the Server API, without their bodies |
+| `ALLEZ_LIMITS_DATABASE_URL` | `allez_record_limits` | What is in use |
+
+**Webhooks** can wait in the database, with `ALLEZ_WEBHOOKS_DATABASE_URL`. The server uses `allez_record_webhooks`, `allez_take_webhooks` and `allez_record_webhook_attempts`, and listens to `allez_webhooks`.
+
+| Variable | Default | |
+|---|---|---|
+| `ALLEZ_KEYS_SECRET` | Required for keys, webhooks and buckets | Opens the secrets in the database: 32 bytes as base64. They are sealed with AES-256-GCM |
+| `ALLEZ_WEBHOOKS_ALLOW_PRIVATE` | Off | `true` allows webhooks to `http` and private addresses |
+| `ALLEZ_BUCKETS_ALLOW_PRIVATE` | Off | The same for buckets |
+
+What can't be written yet waits in a folder. Put these on a disk that stays:
+
+| Variable | Default |
+|---|---|
+| `ALLEZ_WEBHOOKS_SPOOL_DIR` | `webhooks-spool` |
+| `ALLEZ_SESSIONS_SPOOL_DIR` | `sessions-spool` |
+| `ALLEZ_RECORDINGS_SPOOL_DIR` | `recordings-spool` |
+| `ALLEZ_USAGE_SPOOL_DIR` | `usage-spool` |
+| `ALLEZ_API_LOG_SPOOL_DIR` | `api-log-spool` |

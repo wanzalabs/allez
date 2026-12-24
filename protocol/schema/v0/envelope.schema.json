@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wanzalabs/allez/schema/v0/envelope.schema.json",
+  "title": "Allez v0 envelope, errors and auth token",
+  "definitions": {
+    "MessageType": { "type": "string", "pattern": "^[a-z][a-z_]*(\\.[a-z][a-z_]*)+$|^(ok|error|ping|pong)$" },
+    "Envelope": {
+      "description": "Every WebSocket frame. The payload `d` is validated per `t` using registry.json.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "t", "ts", "d"],
+      "properties": {
+        "v": { "const": 0 },
+        "t": { "$ref": "#/definitions/MessageType" },
+        "id": { "type": "string", "pattern": "^[cs]-[A-Za-z0-9_-]{1,40}$" },
+        "re": { "oneOf": [{ "type": "string", "pattern": "^[cs]-[A-Za-z0-9_-]{1,40}$" }, { "type": "null" }] },
+        "ts": { "$ref": "common.schema.json#/definitions/UnixMs" },
+        "d": { "type": "object" }
+      }
+    },
+    "ErrorPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "$ref": "common.schema.json#/definitions/ErrorCode" },
+        "message": { "type": "string", "maxLength": 500 },
+        "retry_after_ms": { "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }] },
+        "reason": { "description": "Machine-readable sub-reason, e.g. cohost_limit.", "type": "string", "maxLength": 64 }
+      }
+    },
+    "TokenClaims": {
+      "description": "JWT payload minted by the customer backend.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["iss", "sub", "room", "role", "iat", "exp"],
+      "properties": {
+        "iss": { "$ref": "common.schema.json#/definitions/Id" },
+        "sub": { "$ref": "common.schema.json#/definitions/Id" },
+        "name": { "type": "string", "maxLength": 100 },
+        "room": { "oneOf": [{ "$ref": "common.schema.json#/definitions/Id" }, { "const": "*" }] },
+        "role": { "$ref": "common.schema.json#/definitions/Role" },
+        "caps": { "$ref": "common.schema.json#/definitions/Capabilities" },
+        "meta": { "$ref": "common.schema.json#/definitions/Meta" },
+        "iat": { "type": "integer", "minimum": 0 },
+        "exp": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

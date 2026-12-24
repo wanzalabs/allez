@@ -1,0 +1,185 @@
+[
+ {
+  "name": "open hr",
+  "envelope": {
+   "v": 0,
+   "t": "data.open",
+   "ts": 1765980000000,
+   "d": {
+    "topic": "hr",
+    "transport_id": "tr-1",
+    "sctp_stream_parameters": {
+     "streamId": 1,
+     "ordered": false,
+     "maxRetransmits": 0
+    }
+   },
+   "id": "c-20"
+  }
+ },
+ {
+  "name": "open hr ok",
+  "reply_to_t": "data.open",
+  "envelope": {
+   "v": 0,
+   "t": "ok",
+   "ts": 1765980000000,
+   "d": {
+    "track_id": "t_d1",
+    "topic_id": 7
+   },
+   "id": "s-20",
+   "re": "c-20"
+  }
+ },
+ {
+  "name": "ws fallback send",
+  "envelope": {
+   "v": 0,
+   "t": "data.send",
+   "ts": 1765980000000,
+   "d": {
+    "topic": "hr",
+    "samples": [
+     "hQAHGgABhqAbAAABmyycTwChY2JwbRid"
+    ]
+   },
+   "id": "c-21"
+  }
+ },
+ {
+  "name": "open hr over the websocket",
+  "envelope": {
+   "v": 0,
+   "t": "data.open",
+   "ts": 1765980000000,
+   "d": {
+    "topic": "hr"
+   },
+   "id": "c-30"
+  }
+ },
+ {
+  "name": "open hr websocket ok",
+  "reply_to_t": "data.open",
+  "envelope": {
+   "v": 0,
+   "t": "ok",
+   "ts": 1765980000000,
+   "d": {
+    "track_id": "t_d2",
+    "topic_id": 0
+   },
+   "re": "c-30"
+  }
+ },
+ {
+  "name": "subscribe hr over the websocket",
+  "envelope": {
+   "v": 0,
+   "t": "data.subscribe",
+   "ts": 1765980000000,
+   "d": {
+    "topic": "hr"
+   },
+   "id": "c-31"
+  }
+ },
+ {
+  "name": "subscribe hr websocket ok",
+  "reply_to_t": "data.subscribe",
+  "envelope": {
+   "v": 0,
+   "t": "ok",
+   "ts": 1765980000000,
+   "d": {
+    "topic_id": 0
+   },
+   "re": "c-31"
+  }
+ },
+ {
+  "name": "close hr",
+  "envelope": {
+   "v": 0,
+   "t": "data.close",
+   "ts": 1765980000000,
+   "d": {
+    "topic": "hr"
+   },
+   "id": "c-32"
+  }
+ },
+ {
+  "name": "unsubscribe hr",
+  "envelope": {
+   "v": 0,
+   "t": "data.unsubscribe",
+   "ts": 1765980000000,
+   "d": {
+    "topic": "hr"
+   },
+   "id": "c-33"
+  }
+ },
+ {
+  "name": "chat send",
+  "envelope": {
+   "v": 0,
+   "t": "chat.send",
+   "ts": 1765980000000,
+   "d": {
+    "text": "@Sara thanks!",
+    "mentions": [
+     "host-1"
+    ],
+    "client_msg_id": "cm-1"
+   },
+   "id": "c-22"
+  }
+ },
+ {
+  "name": "chat message",
+  "envelope": {
+   "v": 0,
+   "t": "chat.message",
+   "ts": 1765980000000,
+   "d": {
+    "message_id": "m-2",
+    "from": "user-abc",
+    "text": "@Sara thanks!",
+    "mentions": [
+     "host-1"
+    ],
+    "ts": 1765980000000
+   }
+  }
+ },
+ {
+  "name": "egress updated",
+  "envelope": {
+   "v": 0,
+   "t": "egress.updated",
+   "ts": 1765980000000,
+   "d": {
+    "egress_id": "eg-1",
+    "status": "active"
+   }
+  }
+ },
+ {
+  "name": "speakers",
+  "envelope": {
+   "v": 0,
+   "t": "room.speakers",
+   "ts": 1765980000000,
+   "d": {
+    "dominant": "u_host",
+    "speaking": [
+     "u_host",
+     "u_guest"
+    ]
+   }
+  }
+ }
+]

@@ -1,0 +1,417 @@
+[
+ {
+  "name": "join",
+  "envelope": {
+   "v": 0,
+   "t": "room.join",
+   "ts": 1765980000000,
+   "d": {
+    "token": "eyJhbGciOiJIUzI1NiJ9.e30.sig-placeholder",
+    "device_id": "d-77",
+    "client": {
+     "sdk": "flutter",
+     "sdk_version": "0.1.0",
+     "platform": "android",
+     "network": "cellular"
+    }
+   },
+   "id": "c-1"
+  }
+ },
+ {
+  "name": "join ok (snapshot)",
+  "reply_to_t": "room.join",
+  "envelope": {
+   "v": 0,
+   "t": "ok",
+   "ts": 1765980000000,
+   "d": {
+    "session_id": "ses_456",
+    "self": {
+     "user_id": "user-abc",
+     "idx": 3,
+     "role": "audience",
+     "caps": [
+      "subscribe",
+      "publish:data:hr",
+      "chat:send"
+     ]
+    },
+    "room": {
+     "id": "session-2026-12-17-0900",
+     "status": "live",
+     "policy": {
+      "max_participants": 300,
+      "max_cohosts": 12,
+      "cohost_mode": "request_approve",
+      "auto_accept_cohost": false,
+      "invite_timeout_ms": 60000,
+      "presence_full_limit": 200,
+      "chat_history": 50,
+      "single_session": true,
+      "state_schema": {
+       "agenda": {
+        "write": [
+         "host"
+        ],
+        "schema": {
+         "$ref": "app://agenda"
+        }
+       }
+      },
+      "data_tracks": {
+       "hr": {
+        "schema": "app://hr",
+        "delivery": "latest",
+        "rate_in_hz": 4,
+        "rate_out_hz": 1,
+        "fanout": "all",
+        "aggregate": [
+         "latest",
+         "topN:bpm:5"
+        ],
+        "record": true,
+        "max_bytes": 128
+       }
+      },
+      "recording": {
+       "auto": false,
+       "layout": "grid-host-large",
+       "include_data": true
+      }
+     },
+     "started_at": 1765979880000
+    },
+    "server_time": 1765980000000,
+    "resumed": false,
+    "snapshot": {
+     "rev": 431,
+     "participants": [
+      {
+       "user_id": "host-1",
+       "idx": 0,
+       "name": "Sara",
+       "role": "host",
+       "media": {
+        "cam": true,
+        "mic": true
+       },
+       "tracks": [
+        "t_v1",
+        "t_a1"
+       ],
+       "joined_at": 1765979940000
+      }
+     ],
+     "state": {
+      "agenda": {
+       "value": {
+        "step": 2
+       },
+       "rev": 420,
+       "by": "host-1"
+      }
+     },
+     "tracks": [
+      {
+       "track_id": "t_v1",
+       "owner": "host-1",
+       "kind": "video",
+       "source": "camera",
+       "paused": false,
+       "orientation": "portrait",
+       "layers": [
+        {
+         "id": "r0",
+         "width": 180,
+         "height": 320,
+         "max_bitrate_bps": 150000
+        },
+        {
+         "id": "r2",
+         "width": 720,
+         "height": 1280,
+         "max_bitrate_bps": 2500000,
+         "max_fps": 30
+        }
+       ]
+      }
+     ],
+     "invites": [],
+     "chat_tail": [
+      {
+       "message_id": "m-1",
+       "from": "host-1",
+       "text": "Welcome!",
+       "ts": 1765979995000
+      }
+     ],
+     "data": {
+      "hr": "gwAB"
+     }
+    }
+   },
+   "id": "s-1",
+   "re": "c-1"
+  }
+ },
+ {
+  "name": "resume join",
+  "envelope": {
+   "v": 0,
+   "t": "room.join",
+   "ts": 1765980000000,
+   "d": {
+    "token": "eyJhbGciOiJIUzI1NiJ9.e30.sig-placeholder",
+    "device_id": "d-77",
+    "client": {
+     "sdk": "flutter",
+     "sdk_version": "0.1.0",
+     "platform": "ios"
+    },
+    "resume": {
+     "session_id": "ses_456",
+     "rev": 431
+    }
+   },
+   "id": "c-9"
+  }
+ },
+ {
+  "name": "resume ok (diff)",
+  "reply_to_t": "room.join",
+  "envelope": {
+   "v": 0,
+   "t": "ok",
+   "ts": 1765980000000,
+   "d": {
+    "session_id": "ses_456",
+    "self": {
+     "user_id": "user-abc",
+     "idx": 3,
+     "role": "audience",
+     "caps": [
+      "subscribe"
+     ]
+    },
+    "room": {
+     "id": "session-2026-12-17-0900",
+     "status": "live",
+     "policy": {}
+    },
+    "server_time": 1765980000000,
+    "resumed": true,
+    "diff": [
+     {
+      "v": 0,
+      "t": "participant.left",
+      "ts": 1765980000000,
+      "d": {
+       "user_id": "user-x",
+       "reason": "timeout",
+       "rev": 432
+      }
+     }
+    ]
+   },
+   "id": "s-2",
+   "re": "c-9"
+  }
+ },
+ {
+  "name": "ping",
+  "envelope": {
+   "v": 0,
+   "t": "ping",
+   "ts": 1765980000000,
+   "d": {
+    "t0": 1765980000000
+   },
+   "id": "c-2"
+  }
+ },
+ {
+  "name": "pong",
+  "reply_to_t": "ping",
+  "envelope": {
+   "v": 0,
+   "t": "pong",
+   "ts": 1765980000000,
+   "d": {
+    "t0": 1765980000000,
+    "t1": 1765980000040,
+    "t2": 1765980000041
+   },
+   "id": "s-3",
+   "re": "c-2"
+  }
+ },
+ {
+  "name": "renew",
+  "envelope": {
+   "v": 0,
+   "t": "auth.renew",
+   "ts": 1765980000000,
+   "d": {
+    "token": "eyJhbGciOiJIUzI1NiJ9.e30.sig-placeholder2"
+   },
+   "id": "c-3"
+  }
+ },
+ {
+  "name": "participant joined",
+  "envelope": {
+   "v": 0,
+   "t": "participant.joined",
+   "ts": 1765980000000,
+   "d": {
+    "participant": {
+     "user_id": "host-1",
+     "idx": 0,
+     "name": "Sara",
+     "role": "host",
+     "media": {
+      "cam": true,
+      "mic": true
+     },
+     "tracks": [
+      "t_v1",
+      "t_a1"
+     ],
+     "joined_at": 1765979940000
+    },
+    "rev": 433
+   }
+  }
+ },
+ {
+  "name": "room counts",
+  "envelope": {
+   "v": 0,
+   "t": "room.counts",
+   "ts": 1765980000000,
+   "d": {
+    "viewers": 412,
+    "cohosts": 3
+   }
+  }
+ },
+ {
+  "name": "state set (CAS)",
+  "envelope": {
+   "v": 0,
+   "t": "state.set",
+   "ts": 1765980000000,
+   "d": {
+    "key": "agenda",
+    "value": {
+     "step": 3
+    },
+    "if_rev": 420
+   },
+   "id": "c-4"
+  }
+ },
+ {
+  "name": "state conflict",
+  "envelope": {
+   "v": 0,
+   "t": "error",
+   "ts": 1765980000000,
+   "d": {
+    "code": "conflict",
+    "message": "stale if_rev"
+   },
+   "id": "s-4",
+   "re": "c-4"
+  }
+ },
+ {
+  "name": "state changed",
+  "envelope": {
+   "v": 0,
+   "t": "state.changed",
+   "ts": 1765980000000,
+   "d": {
+    "key": "agenda",
+    "value": {
+     "step": 3
+    },
+    "rev": 421,
+    "room_rev": 434,
+    "by": "host-1"
+   }
+  }
+ },
+ {
+  "name": "cohost request",
+  "envelope": {
+   "v": 0,
+   "t": "invite.create",
+   "ts": 1765980000000,
+   "d": {
+    "kind": "cohost_request",
+    "message": "Can I join on camera?"
+   },
+   "id": "c-5"
+  }
+ },
+ {
+  "name": "invite updated by server",
+  "envelope": {
+   "v": 0,
+   "t": "invite.updated",
+   "ts": 1765980000000,
+   "d": {
+    "invite_id": "inv-1",
+    "status": "accepted",
+    "by": "server"
+   }
+  }
+ },
+ {
+  "name": "role changed",
+  "envelope": {
+   "v": 0,
+   "t": "role.changed",
+   "ts": 1765980000000,
+   "d": {
+    "user_id": "user-abc",
+    "role": "cohost",
+    "caps": [
+     "subscribe",
+     "publish:video",
+     "publish:audio",
+     "chat:send"
+    ],
+    "by": "server",
+    "rev": 435
+   }
+  }
+ },
+ {
+  "name": "kick",
+  "envelope": {
+   "v": 0,
+   "t": "participant.kick",
+   "ts": 1765980000000,
+   "d": {
+    "user_id": "user-x",
+    "reason": "spam",
+    "ban_ms": 600000
+   },
+   "id": "c-6"
+  }
+ },
+ {
+  "name": "room ended",
+  "envelope": {
+   "v": 0,
+   "t": "room.ended",
+   "ts": 1765980000000,
+   "d": {
+    "reason": "host_ended"
+   }
+  }
+ }
+]

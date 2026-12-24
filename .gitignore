@@ -1,0 +1,15 @@
+server/target/
+sdk/.dart_tool/
+sdk/pubspec.lock
+protocol/dist/
+__pycache__/
+.DS_Store
+sdk/build/
+sdk/.flutter-plugins-dependencies
+sdk/example/build/
+sdk/example/.dart_tool/
+*.token
+web/node_modules/
+web/**/node_modules/
+web/**/dist/
+web/**/dev/out/

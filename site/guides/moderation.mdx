@@ -1,0 +1,160 @@
+---
+title: "Moderation"
+description: "Mute people, remove them, clean the chat, and end the room."
+---
+
+These need the capability `moderate`, which hosts have. The server does the work, so an app that was tampered with can't get around it.
+
+## Mute someone
+
+<CodeGroup>
+
+```ts Web
+await room.moderation.mute("ann", "audio");
+await room.moderation.mute("ann", "video"); // camera and screen
+```
+
+```dart Flutter
+await room.moderation.mute('ann', LiveTrackKind.audio);
+await room.moderation.mute('ann', LiveTrackKind.video); // camera and screen
+```
+
+</CodeGroup>
+
+The sound stops at once for everyone. Ann can't turn it back on: her app gets the error `forbidden` with the reason `muted_by_moderator`. Leaving the camera and sending it again doesn't help either, because the mute belongs to the person and not to the track.
+
+To let her unmute herself, pass `allowUnmute`. Do it with the first call to only silence her for now, or later to lift the mute. Her microphone stays off until she turns it on:
+
+<CodeGroup>
+
+```ts Web
+await room.moderation.mute("ann", "audio", true);
+```
+
+```dart Flutter
+await room.moderation.mute('ann', LiveTrackKind.audio, allowUnmute: true);
+```
+
+</CodeGroup>
+
+| | Can they unmute? | Use it for |
+|---|---|---|
+| `mute` | Only after a host allows it | Someone who disturbs, or a lesson where only the teacher speaks |
+| `mute` with `allowUnmute` | Yes, at any time | Background noise, or a microphone left on |
+
+**Mute everyone** but the hosts:
+
+<CodeGroup>
+
+```ts Web
+await room.moderation.muteAll("audio");
+```
+
+```dart Flutter
+await room.moderation.muteAll(LiveTrackKind.audio);
+```
+
+</CodeGroup>
+
+This takes `allowUnmute` too: `muteAll("audio", undefined, true)` on the web, `muteAll(LiveTrackKind.audio, allowUnmute: true)` in Flutter.
+
+### Ask to unmute
+
+Nobody can turn on someone else's microphone or camera. Ask them, one person or everyone who has it off:
+
+<CodeGroup>
+
+```ts Web
+await room.moderation.askUnmute("audio", "ann");
+await room.moderation.askUnmute("audio");
+```
+
+```dart Flutter
+await room.moderation.askUnmute(LiveTrackKind.audio, userId: 'ann');
+await room.moderation.askUnmute(LiveTrackKind.audio);
+```
+
+</CodeGroup>
+
+This also lets someone unmute who wasn't allowed to.
+
+### Tell the person
+
+<CodeGroup>
+
+```ts Web
+room.on("media.muted", (event) => console.log("a host muted your", event.kind));
+room.on("media.unmute_allowed", (event) => console.log("you can turn on your", event.kind));
+room.on("media.unmute_asked", (event) => console.log(event.by, "asks you to turn on your", event.kind));
+```
+
+```dart Flutter
+room.events.listen((event) {
+  if (event is MutedByModerator) print('a host muted your ${event.kind.name}');
+  if (event is UnmuteAllowed) print('you can turn on your ${event.kind.name}');
+  if (event is UnmuteAsked) print('${event.by} asks you to turn on your ${event.kind.name}');
+});
+```
+
+</CodeGroup>
+
+## Remove someone
+
+<CodeGroup>
+
+```ts Web
+await room.moderation.kick("ann", { reason: "Please be kind", banMs: 10 * 60_000 });
+```
+
+```dart Flutter
+await room.moderation.kick(
+  'ann',
+  reason: 'Please be kind',
+  ban: const Duration(minutes: 10),
+);
+```
+
+</CodeGroup>
+
+Without a ban, they can join again at once. With one, joining fails with the reason `banned` until the time has passed. A ban is for this room, and ends with it.
+
+The person's app gets `room.kicked` (web) or `Kicked` (Flutter), with the reason, and doesn't reconnect.
+
+A host can't be muted or removed by another host. Your backend can remove anyone:
+
+```bash
+curl -X POST "http://localhost:7880/v0/rooms/dev/participants/ann/kick" \
+  -H "content-type: application/json" \
+  -d '{"reason":"Please be kind","ban_ms":600000}'
+```
+
+## Clean the chat
+
+```ts
+await room.chat.delete(messageId);
+await room.chat.clear();
+```
+
+It is the same in Flutter. This needs `chat:moderate`.
+
+## End the room
+
+<CodeGroup>
+
+```ts Web
+await room.moderation.endRoom();
+```
+
+```dart Flutter
+await room.moderation.endRoom();
+```
+
+```bash From your backend
+curl -X POST "http://localhost:7880/v0/rooms/dev/end"
+```
+
+</CodeGroup>
+
+Everyone is disconnected and nobody reconnects. Recordings are finished and saved. The room's id refuses joins for 60 seconds, so an app that is slow to notice doesn't start it again.
+
+Leaving is different: when a host only leaves, the room goes on for the others.

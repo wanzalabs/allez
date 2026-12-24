@@ -1,0 +1,175 @@
+---
+title: "Flutter: room"
+description: "LiveRoom and what is on it."
+---
+
+```dart
+import 'package:allez/allez.dart';
+
+Future<LiveRoom> join() => LiveRoom.connect(
+  url: Uri.parse('wss://live.example.com/v0/ws'),
+  tokenProvider: () async => '…',
+);
+```
+
+More of the Flutter SDK: [Widgets](/reference/flutter-widgets) · [Events and types](/reference/flutter-types).
+
+## LiveRoom.connect
+
+| Parameter | Type | |
+|---|---|---|
+| `url` | `Uri` | Required. The server, ending in `/v0/ws` |
+| `tokenProvider` | `Future<String> Function()` | Required. Fetches a token. Called for each join and before a token runs out |
+| `options` | `RoomOptions` | See below |
+
+**`RoomOptions`**
+
+| Option | Default | |
+|---|---|---|
+| `autoSubscribe` | `true` | Receive everyone's sound and video by itself |
+| `deviceId` | A new one each time | Pass one that your app keeps, so the server knows this phone again after a restart |
+| `requestTimeout` | 10 seconds | How long to wait for an answer |
+| `simulcast` | `true` | Send the camera in three sizes. Turn it off for weak phones |
+| `forceRelay` | `false` | Send everything through the server's TURN relays. Needs [TURN](/reference/server-settings#turn) |
+| `background` | `BackgroundOptions()` | Android, see below |
+| `statsInterval` | 5 seconds | How often to send connection numbers for the inspector. `Duration.zero` turns it off |
+
+**`BackgroundOptions`** (Android)
+
+| Option | Default | |
+|---|---|---|
+| `enabled` | `true` | Keep the camera and microphone on in the background |
+| `title` | `Live` | The notification's title |
+| `text` | `Your camera and microphone are on` | Its text |
+
+## LiveRoom
+
+| Member | Type | |
+|---|---|---|
+| `state` | `ValueListenable<RoomState>` | The whole room |
+| `events` | `Stream<RoomEvent>` | [What happens](/reference/flutter-types#events) |
+| `subscriptions` | `ValueListenable<Map<String, RemoteMedia>>` | What you receive, by track id |
+| `local` | `LocalParticipant` | You |
+| `chat`, `shared`, `cohost`, `moderation`, `data`, `layers`, `quality`, `speakers` | | See below |
+| `clock` | `ServerClock` | The server's clock: `now()`, `nowMs()`, `offset` and `synced` |
+| `revision` | `int` | The last change that arrived |
+| `subscribe(trackId)` | `Future<RemoteMedia>` | Only needed with `autoSubscribe: false` |
+| `inboundVideo(trackId)` | `Future<InboundVideo>` | Numbers about a track you receive: `frames`, `width`, `height`, `bytes` and more |
+| `disconnect()` | `Future<void>` | Leaves and lets go of everything |
+
+## local
+
+| Member | Type | |
+|---|---|---|
+| `publishCamera([CameraOptions])` | `Future<String>` | Gives the track id |
+| `publishMicrophone()` | `Future<String>` | Gives the track id |
+| `setCameraEnabled(enabled: …)` | `Future<void>` | Off and on again. The camera stays open |
+| `setMicrophoneEnabled(enabled: …)` | `Future<void>` | |
+| `publishPreview(LivePreview)` | `Future<void>` | Sends what is on in the [preview](#livepreview), without opening it again |
+| `switchCamera([LiveCamera])` | `Future<void>` | To the other side of the phone, or to that camera |
+| `selectMicrophone(LiveMicrophone)` | `Future<void>` | |
+| `stopCamera()`, `stopMicrophone()` | `Future<void>` | Stops and lets go of the device |
+| `cameraEnabled`, `microphoneEnabled` | `bool` | Whether it is being sent |
+| `updateSelf({name, meta})` | `Future<void>` | [Changes your name](/guides/tokens#change-a-name-during-a-live). Needs `self:update` |
+| `canPublishVideo` | `bool` | Whether your role allows it |
+| `camera` | `ValueListenable<MediaStream?>` | Your picture, for `LiveVideoView` |
+| `cameraFacesFront` | `bool` | Whether that is the front camera, which people expect mirrored |
+| `publishedSources` | `ValueListenable<Set<String>>` | `camera`, `microphone` |
+| `publishedTrackIds` | `List<String>` | |
+| `outboundLayers(trackId)` | `Future<List<OutboundLayer>>` | What is sent, for each size: `rid`, `bytesSent`, `width`, `height`, `fps` |
+
+**`CameraOptions`:** `width` (`1280`), `height` (`720`), `fps` (`30`), `frontFacing` (`true`) and `deviceId`. `options.use(camera)` gives the same settings with another `LiveCamera`.
+
+## LivePreview
+
+Your camera and microphone [before you join](/guides/media#preview-before-joining).
+
+| Member | Type | |
+|---|---|---|
+| `LivePreview.open({camera = true, microphone = true, options})` | `Future<LivePreview>` | |
+| `camera`, `microphone` | `ValueListenable<MediaStream?>` | Null while it is off |
+| `microphoneLevel` | `ValueListenable<double>` | From 0 to 1, ten times a second |
+| `cameraFacesFront` | `bool` | |
+| `options` | `CameraOptions` | With the camera that was chosen |
+| `setCameraEnabled(enabled: …)`, `setMicrophoneEnabled(enabled: …)` | `Future<void>` | Opens or closes the device |
+| `switchCamera([LiveCamera])`, `selectMicrophone(LiveMicrophone)` | `Future<void>` | As in the room |
+| `dispose()` | `Future<void>` | Not needed after `publishPreview` |
+
+## LiveDevices
+
+| Member | Type | |
+|---|---|---|
+| `cameras()` | `Future<List<LiveCamera>>` | |
+| `microphones()` | `Future<List<LiveMicrophone>>` | |
+| `changes` | `Stream<void>` | Something was connected or disconnected |
+
+## chat
+
+| Member | Returns | |
+|---|---|---|
+| `messages` | `ValueListenable<List<LiveChatMessage>>` | The latest 200, oldest first |
+| `send(text, {replyTo, mentions})` | `Future<String>` | The message's id |
+| `loadOlder({limit = 50})` | `Future<bool>` | True if there are still more |
+| `delete(messageId)`, `clear()` | `Future<void>` | Needs `chat:moderate` |
+
+## shared
+
+| Member | Returns | |
+|---|---|---|
+| `values` | `ValueListenable<Map<String, LiveStateEntry>>` | |
+| `shared[key]` | `LiveStateEntry?` | |
+| `set(key, value, {ifRevision})` | `Future<int>` | The room's new revision |
+| `update(key, change, {maxAttempts = 5})` | `Future<int>` | Tries again if someone was faster |
+| `delete(key, {ifRevision})` | `Future<void>` | |
+
+## cohost
+
+| Member | Returns | |
+|---|---|---|
+| `invites` | `ValueListenable<Map<String, LiveInvite>>` | |
+| `request({message})` | `Future<String>` | A viewer asks |
+| `invite(userId, {message})` | `Future<String>` | Needs `invite` |
+| `accept(inviteId)`, `refuse(inviteId)`, `cancel(inviteId)` | `Future<LiveInviteStatus>` | |
+| `stepDown()` | `Future<void>` | A co-host goes back to watching |
+
+## moderation
+
+| Method | |
+|---|---|
+| `setRole(userId, role)` | `LiveRole.cohost` or `LiveRole.audience` |
+| `kick(userId, {reason, ban})` | `ban` is a `Duration` |
+| `mute(userId, kind, {allowUnmute = false})` | |
+| `muteAll(kind, {roles, allowUnmute = false})` | Everyone but the hosts, unless you pass `roles` |
+| `askUnmute(kind, {userId})` | Without `userId`: everyone who has it off, but the hosts |
+| `endRoom()` | Needs `room:end` |
+
+## data
+
+| Member | Returns | |
+|---|---|---|
+| `publish(topic)` | `Future<DataPublisher>` | With `send(payload)`, `close()`, `topic` and `overChannel` |
+| `samples(topic)` | `Stream<DataSample>` | Subscribes while you listen |
+| `latest(topic)` | `ValueListenable<Map<String, DataSample>>` | |
+| `aggregates(topic)` | `ValueListenable<Map<String, Object?>>` | |
+| `atFrame(topic, trackId)` | `Future<Map<String, DataSample>>` | For the [picture on screen](/guides/data-in-sync) |
+
+`latest`, `aggregates` and `atFrame` change only while you listen to `samples`. A `DataSample` has `from`, `seq`, `ts` (a `DateTime`) and `payload`. A sample from your backend has `serverSender` as `from`.
+
+## layers
+
+What you ask to receive. It stays with the person, also when they reconnect.
+
+| Method | |
+|---|---|
+| `setMax(trackId, layer)`, `maxOf(trackId)` | At most `LiveLayer.r0`, `r1` or `r2`. `null` removes it |
+| `setPriority(trackId, priority)`, `priorityOf(trackId)` | `LivePriority.high`, `normal` or `low` |
+| `setVisibility(trackId, visible: …, …)`, `attachView(trackId)` | For your own player. `RemoteVideoView` does it for you |
+
+## quality and speakers
+
+| Member | Type | |
+|---|---|---|
+| `quality.level` | `ValueListenable<LiveLevel>` | The [level](/guides/connection#quality-for-each-viewer) you get, `l0` to `l5` |
+| `quality.setDataSaver(level)` | `Future<void>` | The best level to use. `LiveLevel.l0` is off |
+| `quality.dataSaver` | `LiveLevel` | |
+| `speakers` | `ValueListenable<LiveSpeakers>` | `dominant`, `speaking` and `isSpeaking(userId)` |

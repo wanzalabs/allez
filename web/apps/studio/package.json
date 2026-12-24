@@ -1,0 +1,32 @@
+{
+  "name": "@allez/studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Allez Studio: go live from the browser (self-hosted).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@allez/client": "workspace:*",
+    "@allez/react": "workspace:*",
+    "jose": "^6",
+    "lucide-react": "^1.94.0",
+    "next": "^16.5.3",
+    "react": "^19",
+    "react-dom": "^19",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "~5.9",
+    "vitest": "^3"
+  }
+}

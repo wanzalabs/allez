@@ -1,0 +1,93 @@
+---
+title: "Error codes"
+description: "What the server says when it refuses, and what to do."
+---
+
+The same codes come from the Server API and in both SDKs.
+
+<CodeGroup>
+
+```ts Web
+import { ServerError } from "@allez/client";
+
+try {
+  await room.connect();
+} catch (error) {
+  if (error instanceof ServerError && error.reason === "banned") console.log("You were removed from this room");
+  else throw error;
+}
+```
+
+```dart Flutter
+try {
+  await room.moderation.endRoom();
+} on ServerException catch (error) {
+  if (error.isForbidden) print('Only a host can do that');
+}
+```
+
+</CodeGroup>
+
+## Codes
+
+| Code | HTTP | Meaning | What to do |
+|---|---|---|---|
+| `bad_request` | 400 | Something in the request is wrong. The message says what | Fix the request |
+| `unauthorized` | 401 | The token or secret is wrong or ran out | Get a new token |
+| `forbidden` | 403 | This person may not do that | Check their [role](/guides/roles), and `reason` |
+| `not_found` | 404 | No such room, person, track, message or file | |
+| `room_closed` | 404 | The room has ended. Its id refuses joins for 60 seconds | Use a new room id for a new live |
+| `conflict` | 409 | It clashes with how things are now. See below | Read the current state and try again |
+| `room_full` | 409 | `max_participants` is reached | |
+| `too_large` | 413 | A value in the shared state, or `meta`, is too big | |
+| `rate_limited` | 429 | Too many requests | Wait as long as `retryAfterMs` says (`retry_after_ms` in the API) |
+| `quota_exceeded` | 429 | A project's limit is reached. Only with [limits from a database](/reference/server-settings#settings-from-a-database) | |
+| `unsupported_version` | | The SDK and the server speak different protocol versions. The connection closes | Update the older one |
+| `internal` | 500 | Something went wrong in the server | Look in its log |
+
+The Server API can also answer `501`: this server can't do it, for example because recordings are off.
+
+**`conflict` can mean:**
+
+- The same person is already connected from another device.
+- Someone changed the key in the shared state first.
+- The invite was already answered.
+- There are already enough co-hosts, or too many people sending.
+- The room is already live, when you create one.
+- There is no storage to record to.
+
+## Reasons
+
+Some errors also have a `reason`:
+
+| Reason | Code | Meaning |
+|---|---|---|
+| `banned` | `forbidden` | They were removed, and the ban isn't over |
+| `muted_by_moderator` | `forbidden` | A moderator muted them and hasn't allowed them back |
+| `cohost_limit` | `conflict` | `max_cohosts` is reached |
+| `no_storage` | `conflict` | This project has no bucket |
+| `participants`, `rooms`, `egress` | `quota_exceeded` | Which limit is reached |
+
+## Errors on the web
+
+| Class | When | Fields |
+|---|---|---|
+| `ServerError` | The server refused | `code`, `reason?`, `retryAfterMs?` |
+| `RequestTimeoutError` | No answer in time | |
+| `ConnectionClosedError` | The connection closed first | `closeCode?` |
+
+All of them are an `AllezError`. For Flutter, see [Exceptions](/reference/flutter-types#exceptions).
+
+## Close codes
+
+When the server closes a connection, the SDK gets one of these numbers. It tries to reconnect after the last two only.
+
+| Code | Meaning |
+|---|---|
+| `4001` | The token ran out |
+| `4003` | Removed from the room |
+| `4009` | The same person joined again from the same device |
+| `4010` | The room ended |
+| `4400` | The SDK and the server speak different protocol versions |
+| `4008` | Nothing was heard from the device |
+| `4500` | The device was too slow to keep up |

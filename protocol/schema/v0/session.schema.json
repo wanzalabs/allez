@@ -1,0 +1,431 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wanzalabs/allez/schema/v0/session.schema.json",
+  "title": "Allez v0 session, presence and room state messages",
+  "definitions": {
+    "ClientInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sdk",
+        "sdk_version",
+        "platform"
+      ],
+      "properties": {
+        "sdk": {
+          "type": "string",
+          "enum": [
+            "flutter",
+            "web",
+            "bot"
+          ],
+          "description": "`web`: the TypeScript SDK in a browser. `bot`: headless test clients (allez-bot)."
+        },
+        "sdk_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+([-+][0-9A-Za-z.-]+)?$"
+        },
+        "platform": {
+          "type": "string",
+          "enum": [
+            "ios",
+            "android",
+            "web",
+            "headless"
+          ]
+        },
+        "os_version": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "device_model": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "network": {
+          "type": "string",
+          "enum": [
+            "wifi",
+            "cellular",
+            "ethernet",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "ResumeInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "rev"
+      ],
+      "properties": {
+        "session_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "rev": {
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "RoomJoinRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "device_id",
+        "client"
+      ],
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 4096
+        },
+        "device_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "client": {
+          "$ref": "#/definitions/ClientInfo"
+        },
+        "resume": {
+          "$ref": "#/definitions/ResumeInfo"
+        }
+      }
+    },
+    "RoomJoinResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "self",
+        "room",
+        "server_time",
+        "resumed"
+      ],
+      "properties": {
+        "session_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "self": {
+          "$ref": "room.schema.json#/definitions/SelfInfo"
+        },
+        "room": {
+          "$ref": "room.schema.json#/definitions/RoomInfo"
+        },
+        "server_time": {
+          "$ref": "common.schema.json#/definitions/UnixMs"
+        },
+        "resumed": {
+          "type": "boolean"
+        },
+        "snapshot": {
+          "description": "Present when resumed=false.",
+          "$ref": "room.schema.json#/definitions/Snapshot"
+        },
+        "diff": {
+          "description": "Present when resumed=true: the envelopes missed since resume.rev, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "envelope.schema.json#/definitions/Envelope"
+          },
+          "maxItems": 5000
+        }
+      }
+    },
+    "AuthRenewRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token"
+      ],
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 4096
+        }
+      }
+    },
+    "AuthRenewResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exp"
+      ],
+      "properties": {
+        "exp": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "AuthExpiringEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "in_ms"
+      ],
+      "properties": {
+        "in_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "PingRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "t0"
+      ],
+      "properties": {
+        "t0": {
+          "$ref": "common.schema.json#/definitions/UnixMs"
+        }
+      }
+    },
+    "PongResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "properties": {
+        "t0": {
+          "$ref": "common.schema.json#/definitions/UnixMs"
+        },
+        "t1": {
+          "$ref": "common.schema.json#/definitions/UnixMs"
+        },
+        "t2": {
+          "$ref": "common.schema.json#/definitions/UnixMs"
+        }
+      }
+    },
+    "ParticipantJoinedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "participant",
+        "rev"
+      ],
+      "properties": {
+        "participant": {
+          "$ref": "common.schema.json#/definitions/Participant"
+        },
+        "rev": {
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "ParticipantLeftEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "reason",
+        "rev"
+      ],
+      "properties": {
+        "user_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "leave",
+            "timeout",
+            "kicked",
+            "replaced"
+          ]
+        },
+        "rev": {
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "ParticipantRefEvent": {
+      "description": "participant.reconnecting / participant.reconnected",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id"
+      ],
+      "properties": {
+        "user_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "rev": {
+          "description": "Room revision after the change (present on events that change presence).",
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "ParticipantChanges": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "meta": {
+          "$ref": "common.schema.json#/definitions/Meta"
+        },
+        "media": {
+          "$ref": "common.schema.json#/definitions/MediaFlags"
+        }
+      }
+    },
+    "ParticipantUpdateRequest": {
+      "description": "Update your own name/meta (needs self:update). `meta` replaces all of it. Media flags are derived by the server from track pause state.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "meta": {
+          "$ref": "common.schema.json#/definitions/Meta"
+        }
+      }
+    },
+    "ParticipantUpdatedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "changes",
+        "rev"
+      ],
+      "properties": {
+        "user_id": {
+          "$ref": "common.schema.json#/definitions/Id"
+        },
+        "changes": {
+          "$ref": "#/definitions/ParticipantChanges"
+        },
+        "rev": {
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "RoomCountsEvent": {
+      "$ref": "room.schema.json#/definitions/RoomCounts"
+    },
+    "RoomKickedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "ban_until": {
+          "$ref": "common.schema.json#/definitions/UnixMs"
+        }
+      }
+    },
+    "RoomEndedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "host_ended",
+            "server_ended",
+            "empty_timeout",
+            "api"
+          ]
+        }
+      }
+    },
+    "StateSetRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "value"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "room.schema.json#/definitions/KeyName"
+        },
+        "value": {
+          "$ref": "common.schema.json#/definitions/AnyJson"
+        },
+        "if_rev": {
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "StateDeleteRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "room.schema.json#/definitions/KeyName"
+        },
+        "if_rev": {
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "StateWriteResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "$ref": "common.schema.json#/definitions/Rev"
+        }
+      }
+    },
+    "StateChangedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "value",
+        "rev",
+        "room_rev",
+        "by"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "room.schema.json#/definitions/KeyName"
+        },
+        "value": {
+          "description": "null when deleted.",
+          "$ref": "common.schema.json#/definitions/AnyJson"
+        },
+        "rev": {
+          "$ref": "common.schema.json#/definitions/Rev"
+        },
+        "room_rev": {
+          "$ref": "common.schema.json#/definitions/Rev"
+        },
+        "by": {
+          "$ref": "common.schema.json#/definitions/Id"
+        }
+      }
+    }
+  }
+}

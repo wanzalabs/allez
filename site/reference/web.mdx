@@ -1,0 +1,100 @@
+---
+title: "Web: Room"
+description: "The Room class of @Allez/client: options, methods and events."
+---
+
+```ts
+import { Room } from "@allez/client";
+
+const live = new Room({ url: "wss://live.example.com/v0/ws", token: async () => "…" });
+await live.connect();
+```
+
+More of the web SDK: [Tracks and devices](/reference/web-media) · [Chat, state and data](/reference/web-features) · [Events and types](/reference/web-events).
+
+## Options
+
+| Option | Type | Default | |
+|---|---|---|---|
+| `url` | `string` | Required | The server, ending in `/v0/ws` |
+| `token` | `string` or `() => Promise<string>` | Required | A token, or a function that fetches a new one. Only a function can renew |
+| `autoSubscribe` | `boolean` | `true` | Receive everyone's sound and video by itself |
+| `dataChannels` | `boolean` | `true` | Send `latest` data topics over WebRTC. When off, all data uses the WebSocket |
+| `deviceId` | `string` | Made once, kept in `localStorage` | Tells one browser from another for the same person |
+| `requestTimeoutMs` | `number` | `10000` | How long to wait for an answer |
+| `pingIntervalMs` | `number` | `5000` | How often to check the connection |
+| `pingTimeoutMs` | `number` | `5000` | How long to wait for that check |
+| `reconnect.graceMs` | `number` | `30000` | How long to keep trying after a lost connection |
+| `reconnect.firstWaitMs` | `number` | `250` | The first wait. It doubles each time |
+| `reconnect.maxWaitMs` | `number` | `8000` | The longest wait |
+| `WebSocket` | class | The browser's | For tests, or outside a browser |
+| `mediaDevice` | function | The browser's | For tests |
+
+## Methods
+
+| Method | Returns | |
+|---|---|---|
+| `connect()` | `Promise<RoomJoinResult>` | Joins. Fails with a [`ServerError`](/reference/errors) if the server refuses. The first join isn't tried again |
+| `leave()` | `Promise<void>` | The room can't be used again |
+| `publish(track, options?)` | `Promise<LocalTrack>` | Sends a camera, microphone or screen |
+| `subscribe(trackId)` | `Promise<RemoteTrack>` | Receives a track. Only needed with `autoSubscribe: false` |
+| `setDataSaver(level)` | `Promise<void>` | The best [quality level](/guides/connection#quality-for-each-viewer) to receive, `0` to `5`. `0` is off |
+| `updateSelf({ name?, meta? })` | `Promise<void>` | [Changes your name](/guides/tokens#change-a-name-during-a-live). Needs `self:update` |
+| `untilConnected(timeoutMs)` | `Promise<void>` | Rejects after `timeoutMs`, or if the room ends |
+| `request(type, payload)` | `Promise<…>` | Sends a raw protocol message. You rarely need it |
+| `on(event, listener)` | `() => void` | Call what it returns to stop |
+| `once(event, listener)` | `() => void` | |
+| `off(event, listener)` | `void` | |
+
+**Options of `publish`:**
+
+| Option | Default | |
+|---|---|---|
+| `source` | `camera` for video, `microphone` for audio | `camera`, `microphone`, `screen` or `custom` |
+| `simulcast` | `true` for cameras, else `false` | Send three sizes, so each viewer gets one that fits |
+| `muted` | `false` | Start muted |
+| `orientation` | From the video's size | `portrait` or `landscape` |
+
+## Properties
+
+| Property | Type | |
+|---|---|---|
+| `state` | `ConnectionState` | `idle`, `connecting`, `connected`, `reconnecting` or `disconnected` |
+| `connected` | `boolean` | |
+| `self` | `SelfInfo?` | You: `user_id`, `idx`, `role`, `caps` |
+| `room` | `RoomInfo?` | The room: `id`, `status`, `policy`, and `started_at` (ms, server time). It has been live for `room.clock.nowMs() - started_at` |
+| `participants` | `ReadonlyMap<string, Participant>` | Everyone, you included, by user id |
+| `tracks` | `ReadonlyMap<string, Track>` | Everything published, by track id |
+| `localTracks` | `readonly LocalTrack[]` | What you send |
+| `remoteTracks` | `readonly RemoteTrack[]` | What you receive |
+| `counts` | `RoomCounts?` | `viewers` and `cohosts` |
+| `speakers` | `Speakers` | `dominant?` (who has the floor) and `speaking` (a set of user ids) |
+| `chat` | `Chat` | [Chat](/reference/web-features#chat) |
+| `sharedState` | `SharedState` | [Shared state](/reference/web-features#shared-state) |
+| `cohost` | `Cohost` | [Co-hosts](/reference/web-features#co-hosts) |
+| `moderation` | `Moderation` | [Moderation](/reference/web-features#moderation) |
+| `data` | `RoomData` | [Data topics](/reference/web-features#data) |
+| `clock` | `ServerClock` | The server's clock: `nowMs()`, `offset` in ms, and `synced` |
+| `session` | `string?` | The id of this join. It stays the same when a reconnect resumes it |
+| `revision` | `number` | The last change of the room that arrived |
+
+## Events
+
+The room also passes on every [event of the server](/reference/web-events).
+
+| Event | You get | When |
+|---|---|---|
+| `state` | `ConnectionState` | The connection changed |
+| `joined` | `RoomJoinResult` | Joined, or joined again. `resumed` is true if nothing was lost |
+| `disconnected` | `{ reason, closeCode?, message? }` | It is over. See the [reasons](/guides/connection#when-it-is-over) |
+| `participants` | The map | Someone joined, left or changed |
+| `tracks` | The map | Something was published, changed or stopped |
+| `track` | `RemoteTrack` | You now receive a track |
+| `localTracks` | The list | What you send changed |
+| `remoteTracks` | The list | What you receive changed |
+| `chat` | The messages | The chat changed |
+| `sharedState` | `{ key, entry }` | A key changed. `entry` is undefined if it was deleted |
+| `invites` | The map | The open invites changed |
+| `inviteClosed` | `{ inviteId, status, by?, reason? }` | An invite ended |
+| `speakers` | `Speakers` | Who is talking changed |
+| `counts` | `RoomCounts` | How many are here changed |
