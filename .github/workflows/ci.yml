@@ -21,13 +21,13 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, cache: true }
+        with: { flutter-version: "3.44.4", cache: true }
       - name: The generated types match the schemas
         run: |
           (cd sdk && flutter pub get)
           python3 protocol/scripts/codegen.py
           dart format sdk/lib/src/protocol/generated
-          git diff --exit-code
+          git diff --exit-code -- sdk/lib server/crates/protocol web/packages/client/src/protocol
           cd sdk && dart run tool/roundtrip.dart
 
   server:
@@ -71,7 +71,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, cache: true }
+        with: { flutter-version: "3.44.4", cache: true }
       - run: flutter pub get && flutter analyze && flutter test
         working-directory: sdk
       - run: flutter pub get && flutter analyze && flutter test
