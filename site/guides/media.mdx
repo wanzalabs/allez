@@ -8,7 +8,7 @@ description: "Send, mute, switch devices, and choose what you receive."
 <CodeGroup>
 
 ```ts Web
-import { captureCamera, captureMicrophone } from "@allez/client";
+import { captureCamera, captureMicrophone } from "@allezrtc/client";
 
 const camera = await room.publish(await captureCamera());
 const microphone = await room.publish(await captureMicrophone());
@@ -89,7 +89,7 @@ Viewers keep the same track. On the web, capture the other device and replace th
 <CodeGroup>
 
 ```ts Web
-import { captureMicrophone, listDevices } from "@allez/client";
+import { captureMicrophone, listDevices } from "@allezrtc/client";
 
 const { microphones } = await listDevices();
 const next = microphones[1];
@@ -118,7 +118,7 @@ To play sound on another speaker, use `setSpeaker(element, deviceId)`. It return
 ## Share a screen
 
 ```ts
-import { captureScreen } from "@allez/client";
+import { captureScreen } from "@allezrtc/client";
 
 const screen = await captureScreen({ audio: true });
 const shared = await room.publish(screen.video, { source: "screen" });
@@ -152,7 +152,7 @@ room.on("track", (track) => {
 ```
 
 ```tsx React
-import { RoomAudio, useRemoteTracks, VideoTrack } from "@allez/react";
+import { RoomAudio, useRemoteTracks, VideoTrack } from "@allezrtc/react";
 
 function Cameras() {
   const cameras = useRemoteTracks().filter((t) => t.source === "camera");
@@ -250,7 +250,7 @@ room.on("speakers", ({ dominant, speaking }) => {
 ```
 
 ```tsx React
-import { useIsSpeaking } from "@allez/react";
+import { useIsSpeaking } from "@allezrtc/react";
 
 function Name({ userId, name }: { userId: string; name: string }) {
   return <span style={{ fontWeight: useIsSpeaking(userId) ? 700 : 400 }}>{name}</span>;

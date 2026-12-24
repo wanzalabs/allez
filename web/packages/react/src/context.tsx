@@ -1,4 +1,4 @@
-import { Room, type RoomOptions } from "@allez/client";
+import { Room, type RoomOptions } from "@allezrtc/client";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 
 const RoomContext = createContext<Room | undefined>(undefined);

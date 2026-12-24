@@ -1,7 +1,7 @@
 "use client";
 
-import { canChooseSpeaker } from "@allez/client";
-import { useDevices } from "@allez/react";
+import { canChooseSpeaker } from "@allezrtc/client";
+import { useDevices } from "@allezrtc/react";
 import { Mic, Monitor, Smartphone, Video, Volume2 } from "lucide-react";
 
 import { NO_MIC, type Orientation, type Settings, TEST_PATTERN, TEST_TONE } from "./types";

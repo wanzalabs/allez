@@ -1,4 +1,4 @@
-import type { Participant, Track } from "@allez/client";
+import type { Participant, Track } from "@allezrtc/client";
 
 /** The hosts whose camera, screen or microphone is being sent, in join order. A live is on while there's one. */
 export function hostsOnAir(people: Iterable<Participant>, tracks: Iterable<Track>): Participant[] {

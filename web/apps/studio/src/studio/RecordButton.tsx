@@ -1,6 +1,6 @@
 "use client";
 
-import type { Egress } from "@allez/client";
+import type { Egress } from "@allezrtc/client";
 import { Check, ChevronDown, Circle, Square } from "lucide-react";
 import { useEffect, useState } from "react";
 

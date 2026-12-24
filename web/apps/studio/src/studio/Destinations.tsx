@@ -1,6 +1,6 @@
 "use client";
 
-import type { Egress } from "@allez/client";
+import type { Egress } from "@allezrtc/client";
 import { Plus, Radio, Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 

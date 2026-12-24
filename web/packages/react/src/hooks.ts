@@ -1,4 +1,4 @@
-import type { ChatMessage, ConnectionState, DataSample, Invite, LocalTrack, Participant, RemoteTrack, RoomCounts, SelfInfo, Speakers, StateEntry, Track } from "@allez/client";
+import type { ChatMessage, ConnectionState, DataSample, Invite, LocalTrack, Participant, RemoteTrack, RoomCounts, SelfInfo, Speakers, StateEntry, Track } from "@allezrtc/client";
 
 import { useEffect, useState } from "react";
 

@@ -14,10 +14,10 @@ importers:
 
   apps/studio:
     dependencies:
-      '@allez/client':
+      '@allezrtc/client':
         specifier: workspace:*
         version: link:../../packages/client
-      '@allez/react':
+      '@allezrtc/react':
         specifier: workspace:*
         version: link:../../packages/react
       jose:
@@ -85,7 +85,7 @@ importers:
 
   packages/react:
     dependencies:
-      '@allez/client':
+      '@allezrtc/client':
         specifier: workspace:^
         version: link:../client
     devDependencies:

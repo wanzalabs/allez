@@ -31,10 +31,10 @@ docker run --rm --name allez -v allez:/data \
 
 It needs no other settings. It prints the addresses to connect to, and tokens for a host, a co-host and a viewer.
 
-Then join from a web page, with `npm install @allez/client`:
+Then join from a web page, with `npm install @allezrtc/client`:
 
 ```ts
-import { Room } from "@allez/client";
+import { Room } from "@allezrtc/client";
 
 const room = new Room({ url: "ws://localhost:7880/v0/ws", token: "A TOKEN FROM THE SERVER" });
 room.on("track", (track) => {
@@ -49,8 +49,8 @@ Step by step, in the docs: [Web](site/start/web.mdx) · [React](site/start/react
 
 | | Package | Runs on |
 |---|---|---|
-| **Web** | [`@allez/client`](web/packages/client) | Browsers |
-| **React** | [`@allez/react`](web/packages/react) | Browsers |
+| **Web** | [`@allezrtc/client`](web/packages/client) | Browsers |
+| **React** | [`@allezrtc/react`](web/packages/react) | Browsers |
 | **Flutter** | [`allez`](sdk) | Android and iOS |
 
 To build one for another platform, start with the [protocol](site/reference/protocol.mdx).

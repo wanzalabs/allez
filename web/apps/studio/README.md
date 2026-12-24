@@ -6,7 +6,7 @@ Go live from the browser: set up, wait in the green room, go live, see how it we
 
 ```bash
 cp .env.example .env.local   # fill it in
-pnpm --filter @allez/studio dev   # http://localhost:3100
+pnpm --filter @allezrtc/studio dev   # http://localhost:3100
 ```
 
 | Variable | What |

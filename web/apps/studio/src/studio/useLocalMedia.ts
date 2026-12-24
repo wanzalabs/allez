@@ -1,6 +1,6 @@
 "use client";
 
-import { captureCamera, captureMicrophone } from "@allez/client";
+import { captureCamera, captureMicrophone } from "@allezrtc/client";
 import { useEffect, useState } from "react";
 
 import { type Source, testPattern, testTone } from "./testSource";

@@ -13,7 +13,7 @@ You will make one small page. A host who opens it goes live with their camera. A
 mkdir my-live
 cd my-live
 pnpm init
-pnpm add @allez/client
+pnpm add @allezrtc/client
 pnpm add -D vite typescript
 ```
 
@@ -39,7 +39,7 @@ pnpm add -D vite typescript
 ```
 
 ```ts main.ts
-import { captureCamera, captureMicrophone, type RemoteTrack, Room } from "@allez/client";
+import { captureCamera, captureMicrophone, type RemoteTrack, Room } from "@allezrtc/client";
 
 const form = document.querySelector<HTMLFormElement>("#join")!;
 const token = document.querySelector<HTMLInputElement>("#token")!;

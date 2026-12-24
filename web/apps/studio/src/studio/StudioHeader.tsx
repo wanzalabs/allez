@@ -1,6 +1,6 @@
 "use client";
 
-import { type SendHealth, useCounts, useParticipants } from "@allez/react";
+import { type SendHealth, useCounts, useParticipants } from "@allezrtc/react";
 import { Clock, Eye, Radio, Settings as Gear } from "lucide-react";
 import { useEffect, useState } from "react";
 

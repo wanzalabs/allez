@@ -1,4 +1,4 @@
-import type { Egress } from "@allez/client";
+import type { Egress } from "@allezrtc/client";
 
 /** What the Studio asks the server to record or send out. */
 export type OutputRequest = { type: "composite" | "rtmp"; layout: "scene"; orientation: "portrait" | "landscape"; tracks?: string[]; rtmp_url?: string };

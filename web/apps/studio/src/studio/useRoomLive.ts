@@ -1,6 +1,6 @@
 "use client";
 
-import { useParticipants, useRoom, useSelf, useTracks } from "@allez/react";
+import { useParticipants, useRoom, useSelf, useTracks } from "@allezrtc/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { hostsOnAir } from "@/lib/live";

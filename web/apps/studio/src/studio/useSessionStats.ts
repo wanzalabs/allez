@@ -1,6 +1,6 @@
 "use client";
 
-import type { Room } from "@allez/client";
+import type { Room } from "@allezrtc/client";
 import { useEffect, useRef } from "react";
 
 /** Running numbers for the end screen: peak viewers and chat messages seen. */

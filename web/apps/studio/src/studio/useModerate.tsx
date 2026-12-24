@@ -1,7 +1,7 @@
 "use client";
 
-import type { Participant } from "@allez/client";
-import { useRoom } from "@allez/react";
+import type { Participant } from "@allezrtc/client";
+import { useRoom } from "@allezrtc/react";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 
 import { Dialog } from "@/ui/Dialog";

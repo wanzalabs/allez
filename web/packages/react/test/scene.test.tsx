@@ -1,4 +1,4 @@
-import { Room } from "@allez/client";
+import { Room } from "@allezrtc/client";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";

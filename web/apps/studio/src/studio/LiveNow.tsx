@@ -1,6 +1,6 @@
 "use client";
 
-import type { RoomListResponse } from "@allez/client";
+import type { RoomListResponse } from "@allezrtc/client";
 import { RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 

@@ -1,9 +1,9 @@
-# @allez/client
+# @allezrtc/client
 
 Allez for the browser: rooms, live video and sound, chat, shared state and data topics.
 
 ```ts
-import { Room } from "@allez/client";
+import { Room } from "@allezrtc/client";
 
 const room = new Room({
   url: "wss://rtc.example.com/v0/ws",

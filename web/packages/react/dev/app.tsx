@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { useState } from "react";
 
 import { RoomAudio, RoomProvider, useChat, useConnect, useConnectionState, useIsSpeaking, useParticipants, useRemoteTracks, useSharedState, useTrackState, VideoTrack } from "../src/index.js";
-import type { RemoteTrack } from "@allez/client";
+import type { RemoteTrack } from "@allezrtc/client";
 
 const token = new URLSearchParams(location.hash.slice(1)).get("token")!;
 

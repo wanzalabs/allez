@@ -1,4 +1,4 @@
-import { gradeHealth, type Health, type LocalTrack, type SendStats } from "@allez/client";
+import { gradeHealth, type Health, type LocalTrack, type SendStats } from "@allezrtc/client";
 import { useEffect, useState } from "react";
 
 /** What the host sends, and how healthy it is. */

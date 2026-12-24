@@ -1,6 +1,6 @@
 "use client";
 
-import { type SendHealth, useConnectionState } from "@allez/react";
+import { type SendHealth, useConnectionState } from "@allezrtc/react";
 import { Activity, ChevronDown, Wifi, WifiOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 

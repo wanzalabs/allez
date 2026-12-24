@@ -1,7 +1,7 @@
 "use client";
 
-import { captureScreen, type LocalTrack, type Room } from "@allez/client";
-import { useTrackState } from "@allez/react";
+import { captureScreen, type LocalTrack, type Room } from "@allezrtc/client";
+import { useTrackState } from "@allezrtc/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Settings } from "./types";

@@ -90,7 +90,7 @@ All return `Promise<void>`. All but `endRoom` need `moderate`.
 For viewers of an HLS stream, who aren't in the room. See the [guide](/guides/data-in-sync#over-hls).
 
 ```ts
-import { HlsData } from "@allez/client";
+import { HlsData } from "@allezrtc/client";
 
 const hlsData = new HlsData("https://live.example.com/hls/eg_0f3a/index.m3u8", { everyMs: 2000 });
 const stopReading = hlsData.start();

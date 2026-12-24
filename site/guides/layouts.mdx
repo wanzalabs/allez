@@ -20,7 +20,7 @@ In portrait, the strip is below. If nobody shares a screen, `screen` looks like 
 <CodeGroup>
 
 ```tsx React
-import { RoomAudio, SceneStage } from "@allez/react";
+import { RoomAudio, SceneStage } from "@allezrtc/react";
 
 function Stage() {
   return (
@@ -43,7 +43,7 @@ Without an orientation, the stage takes the shape of the first host's camera. Bo
 In plain TypeScript, `arrangeScene` gives you the boxes and you place the elements:
 
 ```ts
-import { arrangeScene, parseScene, SCENE_KEY, type StageVideo } from "@allez/client";
+import { arrangeScene, parseScene, SCENE_KEY, type StageVideo } from "@allezrtc/client";
 
 function boxes() {
   const scene = parseScene(room.sharedState.get(SCENE_KEY)?.value);
@@ -77,7 +77,7 @@ await room.sharedState.update("scene", () => ({ layout: "spotlight", focus: "ann
 ```
 
 ```tsx React
-import { useScene } from "@allez/react";
+import { useScene } from "@allezrtc/react";
 
 function LayoutPicker() {
   const { scene, setScene } = useScene();

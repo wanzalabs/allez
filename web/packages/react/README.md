@@ -1,9 +1,9 @@
-# @allez/react
+# @allezrtc/react
 
-React hooks and components for [`@allez/client`](../client).
+React hooks and components for [`@allezrtc/client`](../client).
 
 ```tsx
-import { RoomAudio, RoomProvider, useConnect, useRemoteTracks, VideoTrack } from "@allez/react";
+import { RoomAudio, RoomProvider, useConnect, useRemoteTracks, VideoTrack } from "@allezrtc/react";
 
 function Stage() {
   const video = useRemoteTracks().filter((t) => t.kind === "video");

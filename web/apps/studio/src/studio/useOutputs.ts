@@ -1,6 +1,6 @@
 "use client";
 
-import type { Egress, Room } from "@allez/client";
+import type { Egress, Room } from "@allezrtc/client";
 import { useCallback, useEffect, useState } from "react";
 
 import { base } from "@/lib/paths";

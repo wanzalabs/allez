@@ -1,9 +1,9 @@
 "use client";
 
-import type { Scene, SceneLayout } from "@allez/client";
+import type { Scene, SceneLayout } from "@allezrtc/client";
 import { useEffect, useRef } from "react";
 
-export { useScene } from "@allez/react";
+export { useScene } from "@allezrtc/react";
 
 /**
  * When someone starts sharing a screen, switch to
