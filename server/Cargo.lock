@@ -34,7 +34,7 @@ dependencies = [
 
 [[package]]
 name = "allez-auth"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "allez-domain",
  "base64 0.22.1",
@@ -47,7 +47,7 @@ dependencies = [
 
 [[package]]
 name = "allez-bot"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "allez-auth",
  "anyhow",
@@ -66,7 +66,7 @@ dependencies = [
 
 [[package]]
 name = "allez-devtools"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "allez-auth",
  "anyhow",
@@ -74,14 +74,14 @@ dependencies = [
 
 [[package]]
 name = "allez-domain"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "allez-engine"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "allez-auth",
  "allez-domain",
@@ -99,7 +99,7 @@ dependencies = [
 
 [[package]]
 name = "allez-media"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "mediasoup",
  "serde",
@@ -111,7 +111,7 @@ dependencies = [
 
 [[package]]
 name = "allez-protocol"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -119,7 +119,7 @@ dependencies = [
 
 [[package]]
 name = "allez-server"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "allez-auth",
  "allez-domain",
