@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import { Room, ServerClock, ServerError } from "../src/index.js";
+import { SDK_VERSION } from "../src/version.js";
 import { FakeServer, event, fail, ok, until } from "./fake-server.js";
 
 const participant = (user_id: string, idx: number, role = "audience") => ({ user_id, idx, name: user_id, role, media: { audio: false, video: false }, tracks: [], joined_at: 1 });
@@ -32,7 +33,7 @@ describe("Room", () => {
     const result = await room.connect();
 
     expect(result.session_id).toBe("s-1");
-    expect(server.of("room.join")[0]!.d).toEqual({ token: "tok", device_id: "d-1", client: { sdk: "web", sdk_version: "0.1.0", platform: "web" } });
+    expect(server.of("room.join")[0]!.d).toEqual({ token: "tok", device_id: "d-1", client: { sdk: "web", sdk_version: SDK_VERSION, platform: "web" } });
     expect([...room.participants.keys()]).toEqual(["me", "ana"]);
     expect(room.self?.role).toBe("host");
 

@@ -1,6 +1,6 @@
 {
   "name": "@allezrtc/client",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Allez for the browser: rooms, live media, data tracks.",
   "license": "Apache-2.0",
   "repository": { "type": "git", "url": "git+https://github.com/wanzalabs/allez.git", "directory": "web/packages/client" },
